@@ -40,6 +40,7 @@ import de.wikaar.wikarradio.R
 import de.wikaar.wikarradio.data.Continent
 import de.wikaar.wikarradio.data.ContinentInfo
 import de.wikaar.wikarradio.data.CountryInfo
+import de.wikaar.wikarradio.data.Genre
 import de.wikaar.wikarradio.data.Geography
 import de.wikaar.wikarradio.data.RegionInfo
 import de.wikaar.wikarradio.data.StationQuery
@@ -58,6 +59,7 @@ import de.wikaar.wikarradio.ui.components.ScreenHeader
 import de.wikaar.wikarradio.ui.components.SearchField
 import de.wikaar.wikarradio.ui.components.SearchLauncher
 import de.wikaar.wikarradio.ui.components.SectionTitle
+import de.wikaar.wikarradio.ui.components.WikarChip
 import de.wikaar.wikarradio.ui.components.currentLocale
 import de.wikaar.wikarradio.ui.theme.WikarShapes
 import de.wikaar.wikarradio.ui.theme.WikarTheme
@@ -176,13 +178,19 @@ class CountryViewModel(private val repo: StationRepository, handle: SavedStateHa
     val country: StateFlow<CountryInfo?> = _country.asStateFlow()
     private val _regions = MutableStateFlow<List<RegionInfo>>(emptyList())
     val regions: StateFlow<List<RegionInfo>> = _regions.asStateFlow()
-    private val _region = MutableStateFlow<String?>(null)
+    private val _region = MutableStateFlow<String?>(handle.get<String>("region"))
     val region: StateFlow<String?> = _region.asStateFlow()
+    private val _genre = MutableStateFlow(Genre.fromTag(handle.get<String>("genre")))
+    val genre: StateFlow<Genre?> = _genre.asStateFlow()
+    private val savedState = handle
     private var query = ""
     private var queryJob: Job? = null
 
     val pager = StationPager(viewModelScope, StationRepository.PAGE_SIZE) { offset ->
-        repo.stations(StationQuery(name = query.ifBlank { null }, countryCode = code, state = _region.value), offset)
+        repo.stations(
+            StationQuery(name = query.ifBlank { null }, tag = _genre.value?.tag, countryCode = code, state = _region.value),
+            offset
+        )
     }
 
     init {
@@ -196,6 +204,15 @@ class CountryViewModel(private val repo: StationRepository, handle: SavedStateHa
 
     fun selectRegion(name: String?) {
         _region.value = if (_region.value == name) null else name
+        savedState["region"] = _region.value
+        pager.reset()
+    }
+
+    /** null = all genres. */
+    fun selectGenre(genre: Genre?) {
+        if (_genre.value == genre) return
+        _genre.value = genre
+        savedState["genre"] = genre?.tag
         pager.reset()
     }
 
@@ -216,6 +233,7 @@ fun CountryScreen(onBack: () -> Unit, contentPadding: PaddingValues) {
     val country by vm.country.collectAsStateWithLifecycle()
     val regions by vm.regions.collectAsStateWithLifecycle()
     val selectedRegion by vm.region.collectAsStateWithLifecycle()
+    val selectedGenre by vm.genre.collectAsStateWithLifecycle()
     val paged by vm.pager.state.collectAsStateWithLifecycle()
     var filter by rememberSaveable { mutableStateOf("") }
     val locale = currentLocale()
@@ -228,7 +246,8 @@ fun CountryScreen(onBack: () -> Unit, contentPadding: PaddingValues) {
         item {
             ScreenHeader(
                 title = "${Geography.flagEmoji(vm.code)}  $name",
-                subtitle = "${stringResource(continent.label)}  /  $name" + (selectedRegion?.let { "  /  $it" } ?: ""),
+                subtitle = "${stringResource(continent.label)}  /  $name" + (selectedRegion?.let { "  /  $it" } ?: "") +
+                    (selectedGenre?.let { "  ·  " + stringResource(it.label) } ?: ""),
                 onBack = onBack
             )
         }
@@ -243,7 +262,19 @@ fun CountryScreen(onBack: () -> Unit, contentPadding: PaddingValues) {
                 }
             }
         }
-        item { SectionTitle(stringResource(if (selectedRegion != null || filter.isNotBlank()) R.string.country_stations_filtered else R.string.country_stations)) }
+        item { SectionTitle(stringResource(R.string.country_genre)) }
+        item {
+            LazyRow(contentPadding = PaddingValues(horizontal = 20.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                item(key = "all") { WikarChip(stringResource(R.string.genre_all), selected = selectedGenre == null, onClick = { vm.selectGenre(null) }) }
+                items(Genre.entries, key = { it.tag }) { g ->
+                    WikarChip(stringResource(g.label), selected = g == selectedGenre, onClick = { vm.selectGenre(g) })
+                }
+            }
+        }
+        item {
+            val filtered = selectedRegion != null || selectedGenre != null || filter.isNotBlank()
+            SectionTitle(stringResource(if (filtered) R.string.country_stations_filtered else R.string.country_stations))
+        }
         when {
             paged.isInitialLoading -> item { LoadingState() }
             paged.isInitialError -> item { ErrorState(onRetry = vm.pager::retry) }

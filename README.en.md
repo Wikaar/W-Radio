@@ -28,7 +28,7 @@
 
 ## ⚙️ Features
 
-- ✅ Thousands of stations ([Radio Browser](https://www.radio-browser.info/)): World → continent → country → region
+- ✅ Thousands of stations ([Radio Browser](https://www.radio-browser.info/)): World → continent → country → region and genre
 - ✅ Search by name and genre with history, quick genres and paging
 - ✅ Favorites with your own order (drag & drop) and recently played
 - ✅ Honest player states, automatic reconnect, previous/next station

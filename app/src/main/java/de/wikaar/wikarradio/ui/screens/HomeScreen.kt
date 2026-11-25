@@ -61,13 +61,9 @@ import de.wikaar.wikarradio.data.PlayerStyle
 import de.wikaar.wikarradio.data.RadioStation
 import de.wikaar.wikarradio.playback.PlaybackUiState
 import de.wikaar.wikarradio.playback.PlayerStatus
-import de.wikaar.wikarradio.ui.Loadable
 import de.wikaar.wikarradio.ui.appViewModel
-import de.wikaar.wikarradio.ui.components.ContextStationRow
-import de.wikaar.wikarradio.ui.components.ErrorState
 import de.wikaar.wikarradio.ui.components.FavoriteButton
 import de.wikaar.wikarradio.ui.components.ItemSpacing
-import de.wikaar.wikarradio.ui.components.LoadingState
 import de.wikaar.wikarradio.ui.components.LocalStationContext
 import de.wikaar.wikarradio.ui.components.ScreenHeader
 import de.wikaar.wikarradio.ui.components.SectionTitle
@@ -77,31 +73,15 @@ import de.wikaar.wikarradio.ui.components.currentLocale
 import de.wikaar.wikarradio.ui.components.stationLocation
 import de.wikaar.wikarradio.ui.theme.WikarShapes
 import de.wikaar.wikarradio.ui.theme.WikarTheme
-import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
-import kotlinx.coroutines.launch
 
-class HomeViewModel(private val container: AppContainer) : ViewModel() {
-    private val _popular = MutableStateFlow<Loadable<List<RadioStation>>>(Loadable.Loading)
-    val popular: StateFlow<Loadable<List<RadioStation>>> = _popular.asStateFlow()
-
+class HomeViewModel(container: AppContainer) : ViewModel() {
     val recent: StateFlow<List<RadioStation>> = container.database.stations().observeRecent()
         .map { list -> list.map { it.toRadioStation() } }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
-
-    init { load() }
-
-    fun load(force: Boolean = false) {
-        _popular.value = Loadable.Loading
-        viewModelScope.launch {
-            _popular.value = runCatching { container.stations.popular(force) }
-                .fold({ Loadable.Ready(it) }, { Loadable.Error })
-        }
-    }
 }
 
 @Composable
@@ -117,7 +97,6 @@ fun HomeScreen(
     contentPadding: PaddingValues
 ) {
     val vm = appViewModel { c, _ -> HomeViewModel(c) }
-    val popular by vm.popular.collectAsStateWithLifecycle()
     val recent by vm.recent.collectAsStateWithLifecycle()
     val ctx = LocalStationContext.current
     val station = playback.station
@@ -158,12 +137,6 @@ fun HomeScreen(
         if (recent.isNotEmpty()) {
             item { SectionTitle(stringResource(R.string.favorites_tab_recent)) }
             item { RecentRow(recent) }
-        }
-        item { SectionTitle(stringResource(R.string.home_popular)) }
-        when (val p = popular) {
-            Loadable.Loading -> item { LoadingState() }
-            Loadable.Error -> item { ErrorState(onRetry = { vm.load(force = true) }) }
-            is Loadable.Ready -> items(p.data.take(15), key = { it.id }) { s -> ContextStationRow(s, p.data) }
         }
     }
 }
