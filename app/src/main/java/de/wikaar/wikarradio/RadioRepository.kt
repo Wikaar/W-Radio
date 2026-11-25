@@ -67,7 +67,7 @@ class RadioRepository {
     }
 
     companion object {
-        private const val USER_AGENT = "WikarRadio/0.4.1"
+        private const val USER_AGENT = "WikarRadio/1.0"
         private val HOSTS = listOf(
             "de1.api.radio-browser.info",
             "de2.api.radio-browser.info",
