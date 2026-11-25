@@ -58,7 +58,7 @@ private fun streamResponds(start:String):Boolean{
   val c=try{URL(address).openConnection() as HttpURLConnection}catch(_:Exception){return false}
   try{
    c.instanceFollowRedirects=false;c.connectTimeout=5000;c.readTimeout=5000;c.requestMethod="GET"
-   c.setRequestProperty("Range","bytes=0-0");c.setRequestProperty("User-Agent","WikarRadio/0.4.1")
+   c.setRequestProperty("Range","bytes=0-0");c.setRequestProperty("User-Agent","WikarRadio/1.0")
    val code=c.responseCode
    if(code in 300..399){val location=c.getHeaderField("Location")?:return false;address=URL(URL(address),location).toString()}
    else return code in 200..299||code==416
