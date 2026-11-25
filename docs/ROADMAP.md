@@ -9,10 +9,12 @@
 - [x] GitHub Actions debug APK workflow
 
 ## Milestone 2 — product features
-- [ ] Persist favorites with Room
-- [ ] Search, country and continent filters
+- [x] Persist favorites with Room
+- [x] Search stations through Radio Browser API
+- [x] Country filter
+- [x] Persist light/dark theme
+- [ ] Continent filter
 - [ ] Russian, German, English and system locale
-- [ ] Light, dark and system theme persistence
 - [ ] Custom wallpapers and image picker
 
 ## Milestone 3 — integrations
@@ -21,4 +23,5 @@
 - [ ] Home screen widget
 - [ ] Stream health checks and station diagnostics
 
+## Notes
 HTTP is enabled as a compatibility fallback for stations without HTTPS. HTTPS URLs are preferred. Cleartext streams are not secure.
