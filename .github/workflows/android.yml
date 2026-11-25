@@ -28,13 +28,23 @@ jobs:
           path: app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
       - name: Publish GitHub release
-        if: startsWith(github.ref, 'refs/tags/v')
+        # Runs for a pushed v* tag, or when started manually (Actions → Run workflow);
+        # the manual run creates the tag v<versionName> on the built commit.
+        if: startsWith(github.ref, 'refs/tags/v') || github.event_name == 'workflow_dispatch'
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          VERSION="${GITHUB_REF_NAME#v}"
+          if [[ "$GITHUB_REF" == refs/tags/v* ]]; then
+            TAG="$GITHUB_REF_NAME"
+          else
+            TAG="v$(sed -n 's/.*versionName = "\(.*\)".*/\1/p' app/build.gradle.kts)"
+          fi
+          VERSION="${TAG#v}"
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            echo "Release $TAG already exists, skipping"; exit 0
+          fi
           APK="WikarRadio-${VERSION}.apk"
           cp app/build/outputs/apk/debug/app-debug.apk "$APK"
-          NOTES=".github/release-notes/${GITHUB_REF_NAME}.md"
+          NOTES=".github/release-notes/${TAG}.md"
           if [ -f "$NOTES" ]; then NOTES_ARG=(--notes-file "$NOTES"); else NOTES_ARG=(--generate-notes); fi
-          gh release create "$GITHUB_REF_NAME" "$APK" --title "Wikar Radio ${VERSION}" "${NOTES_ARG[@]}"
+          gh release create "$TAG" "$APK" --target "$GITHUB_SHA" --title "Wikar Radio ${VERSION}" "${NOTES_ARG[@]}"
