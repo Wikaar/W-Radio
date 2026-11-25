@@ -139,6 +139,14 @@ class RadioPlaybackService : MediaLibraryService() {
     /** Controllers from other processes (Android Auto) send only mediaId/RequestMetadata, not the URI. */
     private fun resolve(item: MediaItem): MediaItem {
         if (item.localConfiguration != null) return item
+        // Voice search ("play jazz on Wikar Radio") arrives as a query instead of a media id.
+        item.requestMetadata.searchQuery?.let { query ->
+            val found = runCatching {
+                runBlocking { if (query.isBlank()) container.stations.popular() else container.stations.search(query, 0, 20) }
+            }.getOrDefault(emptyList())
+            remember(SEARCH, found)
+            return found.firstOrNull()?.toMediaItem() ?: item
+        }
         item.requestMetadata.mediaUri?.let { uri -> return item.buildUpon().setUri(uri).build() }
         return findStation(item.mediaId)?.toMediaItem() ?: item
     }
@@ -266,5 +274,6 @@ class RadioPlaybackService : MediaLibraryService() {
         const val POPULAR = "popular"
         const val COUNTRIES = "countries"
         const val COUNTRY_PREFIX = "country:"
+        const val SEARCH = "search"
     }
 }
