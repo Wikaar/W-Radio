@@ -2,7 +2,9 @@ package de.wikaar.wikarradio
 
 import android.app.PendingIntent
 import android.content.Intent
+import androidx.annotation.OptIn
 import androidx.media3.common.AudioAttributes
+import androidx.media3.common.util.UnstableApi
 import androidx.media3.common.C
 import androidx.media3.common.MediaItem
 import androidx.media3.common.MediaMetadata
@@ -34,6 +36,7 @@ import java.util.concurrent.Executors
  * Background playback (Media3) and the Android Auto browse tree:
  * root → Favorites, Recently played, Popular, Countries → country → stations.
  */
+@OptIn(UnstableApi::class)
 class RadioPlaybackService : MediaLibraryService() {
     private var librarySession: MediaLibrarySession? = null
     private val libraryExecutor = Executors.newSingleThreadExecutor()
