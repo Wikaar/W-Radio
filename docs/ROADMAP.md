@@ -1,19 +1,24 @@
 # Wikar Radio roadmap
 
-## Implemented in source
-- [x] Radio Browser catalog, remote search, country and continent filters
-- [x] Persistent favorites with Room
-- [x] English, Russian and German language selector
-- [x] Persistent light/dark theme and custom wallpaper
-- [x] Stream connectivity check and station artwork
-- [x] Media3 playback service with MediaLibraryService browse tree for Android Auto
-- [x] Android Auto media app manifest declaration
-- [x] Home-screen widget with app launch and play/pause command
+## 1.1 — redesign (in source, CI green)
+- [x] Design system from the design package: light / dark / system, bottom navigation, mini player
+- [x] World → continent → country → region catalog with real station counts and paging
+- [x] Search with history, quick genres/countries, debounce and paging
+- [x] Favorites with drag & drop order (TalkBack: move up/down actions), recently played, undo
+- [x] Player states (loading, buffering, playing, paused, error, reconnecting), auto reconnect, previous/next
+- [x] Last station restore, optional autoplay, sleep timer
+- [x] Android Auto browse tree (favorites, recent, popular, countries) and voice search
+- [x] Built-in wallpapers, own image with preview, readable scrim
+- [x] Per-app language (system/RU/DE/EN), all strings in resources, themed icon
+- [x] Room migration v1→v2 keeps existing favorites; settings migrated from 1.0
+- [x] Unit tests + lint in CI
 
-## Device validation still required
-- [ ] Verify Android Auto discovery and browsing on a compatible head unit
-- [ ] Verify widget add flow and play/pause behavior on Android launchers
-- [ ] Verify lock-screen and notification controls on Android 8–15
-- [ ] Validate media artwork, Bluetooth controls and audio focus on physical devices
+## Needs a real device
+- [ ] Playback, notification and lock screen on Android 8–15
+- [ ] Android Auto on a head unit / DHU
+- [ ] Widget on different launchers
 
-The media library exposes Favorites (from Room) and Popular stations (Radio Browser). The widget is a compact launcher/control surface; it currently displays a generic title rather than live station metadata. HTTP streams remain a non-encrypted compatibility fallback.
+## Ideas
+- [ ] Current track title (ICY metadata)
+- [ ] Equalizer
+- [ ] Listening statistics
