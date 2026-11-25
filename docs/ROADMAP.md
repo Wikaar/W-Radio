@@ -1,23 +1,19 @@
 # Wikar Radio roadmap
 
-## Completed
-- [x] Kotlin + Jetpack Compose Android application
-- [x] Radio Browser popular station catalog and remote name search
-- [x] HTTPS preference with HTTP compatibility fallback
-- [x] Media3 background playback session
+## Implemented in source
+- [x] Radio Browser catalog, remote search, country and continent filters
 - [x] Persistent favorites with Room
-- [x] Country and continent filters
-- [x] Persistent light/dark theme
-- [x] English, Russian and German UI language selector
-- [x] Custom wallpaper picker with persisted image permission
-- [x] On-demand stream connectivity check
-- [x] Station artwork/favicon display when provided by directory
+- [x] English, Russian and German language selector
+- [x] Persistent light/dark theme and custom wallpaper
+- [x] Stream connectivity check and station artwork
+- [x] Media3 playback service with MediaLibraryService browse tree for Android Auto
+- [x] Android Auto media app manifest declaration
+- [x] Home-screen widget with app launch and play/pause command
 
-## Next integration milestone
-- [ ] Android Auto media library browsing and head-unit validation
-- [ ] Home-screen widget with playback controls
-- [ ] Playback notification polish and end-to-end controls validation
-- [ ] Full localization and accessibility review
-- [ ] Stream diagnostics: codec, bitrate, response latency and retry guidance
+## Device validation still required
+- [ ] Verify Android Auto discovery and browsing on a compatible head unit
+- [ ] Verify widget add flow and play/pause behavior on Android launchers
+- [ ] Verify lock-screen and notification controls on Android 8–15
+- [ ] Validate media artwork, Bluetooth controls and audio focus on physical devices
 
-HTTP streams are a compatibility fallback and are not encrypted. The stream check sends a small ranged GET request; it verifies server response, not continuous audio quality. Continent assignment uses a local country-name mapping and may classify uncommon country spellings as Other.
+The media library exposes Favorites (from Room) and Popular stations (Radio Browser). The widget is a compact launcher/control surface; it currently displays a generic title rather than live station metadata. HTTP streams remain a non-encrypted compatibility fallback.
