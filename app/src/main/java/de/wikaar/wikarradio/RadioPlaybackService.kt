@@ -11,6 +11,7 @@ import androidx.media3.exoplayer.ExoPlayer
 import androidx.media3.session.LibraryResult
 import androidx.media3.session.MediaLibraryService
 import androidx.media3.session.MediaSession
+import androidx.media3.session.SessionError
 import com.google.common.collect.ImmutableList
 import com.google.common.util.concurrent.Futures
 import com.google.common.util.concurrent.ListenableFuture
@@ -199,10 +200,10 @@ class RadioPlaybackService : MediaLibraryService() {
                         FAVORITES, RECENT, POPULAR, COUNTRIES -> rootFolders().first { it.mediaId == mediaId }
                         else -> findStation(mediaId)?.toMediaItem()
                     }
-                    if (item == null) future.set(LibraryResult.ofError(LibraryResult.RESULT_ERROR_BAD_VALUE))
+                    if (item == null) future.set(LibraryResult.ofError(SessionError.ERROR_BAD_VALUE))
                     else future.set(LibraryResult.ofItem(item, null))
                 } catch (_: Exception) {
-                    future.set(LibraryResult.ofError(LibraryResult.RESULT_ERROR_UNKNOWN))
+                    future.set(LibraryResult.ofError(SessionError.ERROR_UNKNOWN))
                 }
             }
             return future
