@@ -10,6 +10,8 @@ import android.widget.RemoteViews
 import androidx.media3.session.MediaController
 import androidx.media3.session.SessionToken
 import com.google.common.util.concurrent.MoreExecutors
+import de.wikaar.wikarradio.data.LastStation
+import de.wikaar.wikarradio.data.toMediaItem
 
 class RadioWidgetProvider : AppWidgetProvider() {
     override fun onUpdate(context: Context, manager: AppWidgetManager, ids: IntArray) {
@@ -36,6 +38,7 @@ class RadioWidgetProvider : AppWidgetProvider() {
                             LastStation.load(app)?.let { controller.setMediaItem(it.toMediaItem()) }
                         }
                         if (controller.mediaItemCount > 0) {
+                            controller.seekToDefaultPosition()
                             controller.prepare()
                             controller.play()
                         }
@@ -61,25 +64,24 @@ class RadioWidgetProvider : AppWidgetProvider() {
         }
 
         private fun buildViews(context: Context): RemoteViews {
+            val text = localizedContext(context)
             val views = RemoteViews(context.packageName, R.layout.radio_widget)
-            val openIntent = Intent(context, MainActivity::class.java)
             val openPending = PendingIntent.getActivity(
-                context, 1, openIntent,
+                context, 1, Intent(context, MainActivity::class.java),
                 PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
             )
-            val toggleIntent = Intent(context, RadioWidgetProvider::class.java).setAction(ACTION_TOGGLE)
             val togglePending = PendingIntent.getBroadcast(
-                context, 2, toggleIntent,
+                context, 2, Intent(context, RadioWidgetProvider::class.java).setAction(ACTION_TOGGLE),
                 PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
             )
             views.setOnClickPendingIntent(R.id.widget_root, openPending)
             views.setOnClickPendingIntent(R.id.widget_play, togglePending)
-            views.setTextViewText(R.id.widget_title, "Wikar Radio")
+            views.setTextViewText(R.id.widget_title, text.getString(R.string.app_name))
             views.setTextViewText(
                 R.id.widget_subtitle,
-                LastStation.load(context)?.name?.takeIf { it.isNotBlank() } ?: tr("widgetHint", appLanguage(context))
+                LastStation.load(context)?.name?.takeIf { it.isNotBlank() } ?: text.getString(R.string.widget_hint)
             )
-            views.setTextViewText(R.id.widget_play, "▶ / II")
+            views.setContentDescription(R.id.widget_play, text.getString(R.string.action_play_pause))
             return views
         }
     }

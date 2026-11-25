@@ -1,5 +1,7 @@
 package de.wikaar.wikarradio
 
+import android.app.PendingIntent
+import android.content.Intent
 import androidx.media3.common.AudioAttributes
 import androidx.media3.common.C
 import androidx.media3.common.MediaItem
@@ -13,26 +15,40 @@ import com.google.common.collect.ImmutableList
 import com.google.common.util.concurrent.Futures
 import com.google.common.util.concurrent.ListenableFuture
 import com.google.common.util.concurrent.SettableFuture
-import kotlinx.coroutines.flow.first
+import de.wikaar.wikarradio.data.Geography
+import de.wikaar.wikarradio.data.LastStation
+import de.wikaar.wikarradio.data.RadioStation
+import de.wikaar.wikarradio.data.StationQuery
+import de.wikaar.wikarradio.data.toMediaItem
+import de.wikaar.wikarradio.data.toRadioStation
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.cancel
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import java.util.concurrent.Executors
 
+/**
+ * Background playback (Media3) and the Android Auto browse tree:
+ * root → Favorites, Recently played, Popular, Countries → country → stations.
+ */
 class RadioPlaybackService : MediaLibraryService() {
     private var librarySession: MediaLibrarySession? = null
     private val libraryExecutor = Executors.newSingleThreadExecutor()
-    private val favoritesDatabase by lazy { FavoritesDatabase.get(this) }
-    private val repository = RadioRepository()
+    private val serviceScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
+    private val container get() = (application as WikarRadioApp).container
 
-    // Only touched from libraryExecutor (single thread), so no extra locking is needed.
-    private var popularCache: List<RadioStation>? = null
-    private var popularCacheTime = 0L
+    // Only touched from libraryExecutor.
+    private val knownStations = LinkedHashMap<String, RadioStation>()
+    private val folders = HashMap<String, List<RadioStation>>()
 
     override fun onCreate() {
         super.onCreate()
         val player = ExoPlayer.Builder(this).build().apply {
             setAudioAttributes(
-                AudioAttributes.Builder().setUsage(C.USAGE_MEDIA)
-                    .setContentType(C.AUDIO_CONTENT_TYPE_MUSIC).build(), true
+                AudioAttributes.Builder().setUsage(C.USAGE_MEDIA).setContentType(C.AUDIO_CONTENT_TYPE_MUSIC).build(),
+                true
             )
             setHandleAudioBecomingNoisy(true)
             addListener(object : Player.Listener {
@@ -40,54 +56,85 @@ class RadioPlaybackService : MediaLibraryService() {
                     val station = mediaItem?.toRadioStation() ?: return
                     LastStation.save(this@RadioPlaybackService, station)
                     RadioWidgetProvider.updateAll(this@RadioPlaybackService)
+                    serviceScope.launch {
+                        runCatching { container.database.stations().addRecent(station, System.currentTimeMillis()) }
+                    }
                 }
             })
         }
-        librarySession = MediaLibrarySession.Builder(this, player, LibraryCallback()).build()
+        val openApp = PendingIntent.getActivity(
+            this, 0,
+            Intent(this, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP),
+            PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT
+        )
+        librarySession = MediaLibrarySession.Builder(this, player, LibraryCallback())
+            .setSessionActivity(openApp)
+            .build()
     }
 
     override fun onGetSession(controllerInfo: MediaSession.ControllerInfo): MediaLibrarySession? = librarySession
 
-    private fun folder(id: String, title: String): MediaItem =
+    /** Swiping the app away stops the service unless something is actually playing. */
+    override fun onTaskRemoved(rootIntent: Intent?) {
+        val player = librarySession?.player
+        if (player == null || !player.playWhenReady || player.mediaItemCount == 0) stopSelf()
+    }
+
+    private fun text(id: Int) = localizedContext(this).getString(id)
+
+    private fun folder(id: String, title: String, subtitle: String? = null): MediaItem =
         MediaItem.Builder().setMediaId(id)
             .setMediaMetadata(
-                MediaMetadata.Builder().setTitle(title)
-                    .setIsBrowsable(true).setIsPlayable(false).build()
+                MediaMetadata.Builder().setTitle(title).setSubtitle(subtitle)
+                    .setIsBrowsable(true).setIsPlayable(false)
+                    .setMediaType(MediaMetadata.MEDIA_TYPE_FOLDER_RADIO_STATIONS)
+                    .build()
             ).build()
 
-    private fun folderTitle(id: String): String = when (id) {
-        FAVORITES -> tr("favorites", appLanguage(this))
-        POPULAR -> tr("popular", appLanguage(this))
-        else -> "Wikar Radio"
+    private fun rootFolders() = listOf(
+        folder(FAVORITES, text(R.string.nav_favorites)),
+        folder(RECENT, text(R.string.favorites_tab_recent)),
+        folder(POPULAR, text(R.string.home_popular)),
+        folder(COUNTRIES, text(R.string.auto_countries))
+    )
+
+    // --- data, always on libraryExecutor ---
+
+    private fun remember(parentId: String, list: List<RadioStation>): List<RadioStation> {
+        folders[parentId] = list
+        list.forEach { knownStations[it.id] = it }
+        while (knownStations.size > 1000) knownStations.remove(knownStations.keys.first())
+        return list
     }
 
-    // --- data access, always called on libraryExecutor ---
-
-    private fun favorites(): List<RadioStation> = runBlocking {
-        favoritesDatabase.favoritesDao().observeAll().first().map { it.toRadioStation() }
+    private fun stationsFor(parentId: String): List<RadioStation> = runBlocking {
+        val dao = container.database.stations()
+        val list = when {
+            parentId == FAVORITES -> dao.favorites().map { it.toRadioStation() }
+            parentId == RECENT -> dao.recent().map { it.toRadioStation() }
+            parentId == POPULAR -> container.stations.popular()
+            parentId.startsWith(COUNTRY_PREFIX) ->
+                container.stations.stations(StationQuery(countryCode = parentId.removePrefix(COUNTRY_PREFIX)), 0, 60)
+            else -> emptyList()
+        }
+        remember(parentId, list)
     }
 
-    private fun popular(): List<RadioStation> {
-        val cached = popularCache
-        if (cached != null && System.currentTimeMillis() - popularCacheTime < CACHE_MS) return cached
-        val fresh = runBlocking { repository.popularStations() }
-        popularCache = fresh
-        popularCacheTime = System.currentTimeMillis()
-        return fresh
+    private fun countryFolders(): List<MediaItem> = runBlocking {
+        container.stations.countries().take(40).map {
+            folder(
+                COUNTRY_PREFIX + it.code,
+                "${Geography.flagEmoji(it.code)} ${Geography.countryName(it.code, it.name, appLocale(this@RadioPlaybackService))}",
+                localizedContext(this@RadioPlaybackService).resources.getQuantityString(R.plurals.station_count, it.stationCount, it.stationCount)
+            )
+        }
     }
 
-    private fun stationsFor(parentId: String): List<RadioStation> = when (parentId) {
-        FAVORITES -> favorites()
-        POPULAR -> popular()
-        else -> emptyList()
-    }
-
-    /** Finds a station without hitting the network if it is already known locally. */
     private fun findStation(mediaId: String): RadioStation? =
-        favorites().firstOrNull { it.id == mediaId }
-            ?: popularCache?.firstOrNull { it.id == mediaId }
+        knownStations[mediaId]
+            ?: runBlocking { container.database.stations().favorites() }.firstOrNull { it.id == mediaId }?.toRadioStation()
+            ?: runBlocking { container.database.stations().recent() }.firstOrNull { it.id == mediaId }?.toRadioStation()
             ?: LastStation.load(this)?.takeIf { it.id == mediaId }
-            ?: runCatching { popular() }.getOrNull()?.firstOrNull { it.id == mediaId }
 
     /** Controllers from other processes (Android Auto) send only mediaId/RequestMetadata, not the URI. */
     private fun resolve(item: MediaItem): MediaItem {
@@ -102,7 +149,7 @@ class RadioPlaybackService : MediaLibraryService() {
             browser: MediaSession.ControllerInfo,
             params: LibraryParams?
         ): ListenableFuture<LibraryResult<MediaItem>> =
-            Futures.immediateFuture(LibraryResult.ofItem(folder(ROOT, folderTitle(ROOT)), params))
+            Futures.immediateFuture(LibraryResult.ofItem(folder(ROOT, getString(R.string.app_name)), params))
 
         override fun onGetChildren(
             session: MediaLibrarySession,
@@ -116,10 +163,10 @@ class RadioPlaybackService : MediaLibraryService() {
             libraryExecutor.execute {
                 try {
                     val items = when (parentId) {
-                        ROOT -> listOf(folder(FAVORITES, folderTitle(FAVORITES)), folder(POPULAR, folderTitle(POPULAR)))
+                        ROOT -> rootFolders()
+                        COUNTRIES -> countryFolders()
                         else -> stationsFor(parentId).map { it.toMediaItem() }
                     }
-                    // Long arithmetic: page * pageSize can overflow Int (e.g. pageSize = Int.MAX_VALUE).
                     val from = page.toLong() * pageSize.toLong()
                     val start = from.coerceIn(0L, items.size.toLong()).toInt()
                     val end = (from + pageSize.toLong()).coerceIn(start.toLong(), items.size.toLong()).toInt()
@@ -140,7 +187,8 @@ class RadioPlaybackService : MediaLibraryService() {
             libraryExecutor.execute {
                 try {
                     val item = when (mediaId) {
-                        ROOT, FAVORITES, POPULAR -> folder(mediaId, folderTitle(mediaId))
+                        ROOT -> folder(ROOT, getString(R.string.app_name))
+                        FAVORITES, RECENT, POPULAR, COUNTRIES -> rootFolders().first { it.mediaId == mediaId }
                         else -> findStation(mediaId)?.toMediaItem()
                     }
                     if (item == null) future.set(LibraryResult.ofError(LibraryResult.RESULT_ERROR_BAD_VALUE))
@@ -167,19 +215,56 @@ class RadioPlaybackService : MediaLibraryService() {
             }
             return future
         }
+
+        /**
+         * Android Auto starts a single station; expand it to its folder so previous/next work in the car.
+         * The app's own controller already sends a full queue.
+         */
+        override fun onSetMediaItems(
+            mediaSession: MediaSession,
+            controller: MediaSession.ControllerInfo,
+            mediaItems: MutableList<MediaItem>,
+            startIndex: Int,
+            startPositionMs: Long
+        ): ListenableFuture<MediaSession.MediaItemsWithStartPosition> {
+            val future = SettableFuture.create<MediaSession.MediaItemsWithStartPosition>()
+            libraryExecutor.execute {
+                try {
+                    val single = mediaItems.singleOrNull()
+                    val folder = single?.takeIf { controller.packageName != packageName }
+                        ?.let { item -> folders.values.firstOrNull { list -> list.any { it.id == item.mediaId } } }
+                    val result = if (single != null && folder != null && folder.size > 1) {
+                        MediaSession.MediaItemsWithStartPosition(
+                            folder.map { it.toMediaItem() },
+                            folder.indexOfFirst { it.id == single.mediaId }.coerceAtLeast(0),
+                            C.TIME_UNSET
+                        )
+                    } else {
+                        MediaSession.MediaItemsWithStartPosition(mediaItems.map { resolve(it) }, startIndex, startPositionMs)
+                    }
+                    future.set(result)
+                } catch (e: Exception) {
+                    future.setException(e)
+                }
+            }
+            return future
+        }
     }
 
     override fun onDestroy() {
         librarySession?.run { player.release(); release() }
         librarySession = null
         libraryExecutor.shutdown()
+        serviceScope.cancel()
         super.onDestroy()
     }
 
     private companion object {
         const val ROOT = "root"
         const val FAVORITES = "favorites"
+        const val RECENT = "recent"
         const val POPULAR = "popular"
-        const val CACHE_MS = 10 * 60 * 1000L
+        const val COUNTRIES = "countries"
+        const val COUNTRY_PREFIX = "country:"
     }
 }

@@ -1,0 +1,386 @@
+package de.wikaar.wikarradio.ui.components
+
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.RowScope
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.text.BasicTextField
+import androidx.compose.foundation.text.KeyboardActions
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.rounded.ArrowBack
+import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowRight
+import androidx.compose.material.icons.rounded.Close
+import androidx.compose.material.icons.rounded.Favorite
+import androidx.compose.material.icons.rounded.FavoriteBorder
+import androidx.compose.material.icons.rounded.GraphicEq
+import androidx.compose.material.icons.rounded.MusicNote
+import androidx.compose.material.icons.rounded.Refresh
+import androidx.compose.material.icons.rounded.Search
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import coil.compose.SubcomposeAsyncImage
+import de.wikaar.wikarradio.R
+import de.wikaar.wikarradio.data.RadioStation
+import de.wikaar.wikarradio.ui.theme.WikarShapes
+import de.wikaar.wikarradio.ui.theme.WikarTheme
+
+/** Brand row + large title, as in every design screen. */
+@Composable
+fun ScreenHeader(
+    title: String,
+    subtitle: String? = null,
+    onBack: (() -> Unit)? = null,
+    actions: @Composable RowScope.() -> Unit = {}
+) {
+    val c = WikarTheme.colors
+    Column(Modifier.fillMaxWidth().padding(start = 20.dp, end = 12.dp, top = 8.dp, bottom = 14.dp)) {
+        Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.heightIn(min = 48.dp)) {
+            if (onBack != null) {
+                IconButton(onClick = onBack, modifier = Modifier.padding(end = 4.dp)) {
+                    Icon(Icons.AutoMirrored.Rounded.ArrowBack, stringResource(R.string.action_back), tint = c.text)
+                }
+            } else {
+                Image(
+                    painterResource(R.mipmap.ic_launcher_foreground), contentDescription = null,
+                    modifier = Modifier.size(36.dp).clip(RoundedSquare)
+                )
+                Spacer(Modifier.width(10.dp))
+            }
+            Text(
+                stringResource(R.string.app_name), style = MaterialTheme.typography.titleLarge, color = c.text,
+                modifier = Modifier.weight(1f)
+            )
+            actions()
+        }
+        Spacer(Modifier.height(10.dp))
+        Text(
+            title, style = MaterialTheme.typography.headlineMedium, color = c.text,
+            modifier = Modifier.semantics { heading() }, maxLines = 2, overflow = TextOverflow.Ellipsis
+        )
+        if (!subtitle.isNullOrBlank()) {
+            Spacer(Modifier.height(4.dp))
+            Text(subtitle, style = MaterialTheme.typography.bodyMedium, color = c.textSecondary)
+        }
+    }
+}
+
+private val RoundedSquare = androidx.compose.foundation.shape.RoundedCornerShape(10.dp)
+
+@Composable
+fun SectionTitle(text: String, modifier: Modifier = Modifier, action: (@Composable () -> Unit)? = null) {
+    Row(
+        modifier.fillMaxWidth().padding(start = 20.dp, end = 12.dp, top = 18.dp, bottom = 10.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Text(
+            text, style = MaterialTheme.typography.titleMedium.copy(fontSize = 17.sp), color = WikarTheme.colors.text,
+            modifier = Modifier.weight(1f).semantics { heading() }
+        )
+        action?.invoke()
+    }
+}
+
+@Composable
+fun SectionLabel(text: String) {
+    Text(
+        text.uppercase(), style = MaterialTheme.typography.labelMedium, color = WikarTheme.colors.accent,
+        modifier = Modifier.padding(start = 26.dp, top = 18.dp, bottom = 8.dp).semantics { heading() }
+    )
+}
+
+/** Rounded card container with the design's surface colour. */
+@Composable
+fun WikarCard(
+    modifier: Modifier = Modifier,
+    onClick: (() -> Unit)? = null,
+    color: Color = WikarTheme.colors.card,
+    content: @Composable () -> Unit
+) {
+    if (onClick != null) {
+        Surface(onClick = onClick, modifier = modifier, shape = WikarShapes.card, color = color, content = content)
+    } else {
+        Surface(modifier = modifier, shape = WikarShapes.card, color = color, content = content)
+    }
+}
+
+/** Non-editable search field that opens the search screen. */
+@Composable
+fun SearchLauncher(hint: String, onClick: () -> Unit, modifier: Modifier = Modifier) {
+    val c = WikarTheme.colors
+    Surface(
+        onClick = onClick, shape = WikarShapes.field, color = c.field,
+        modifier = modifier.fillMaxWidth().padding(horizontal = 20.dp).height(52.dp)
+    ) {
+        Row(Modifier.padding(horizontal = 18.dp), verticalAlignment = Alignment.CenterVertically) {
+            Icon(Icons.Rounded.Search, null, tint = c.textSecondary)
+            Spacer(Modifier.width(10.dp))
+            Text(hint, color = c.textSecondary, style = MaterialTheme.typography.bodyLarge, maxLines = 1)
+        }
+    }
+}
+
+@Composable
+fun SearchField(
+    value: String,
+    onValueChange: (String) -> Unit,
+    hint: String,
+    modifier: Modifier = Modifier,
+    focusRequester: FocusRequester? = null,
+    onSearch: () -> Unit = {}
+) {
+    val c = WikarTheme.colors
+    Surface(shape = WikarShapes.field, color = c.field, modifier = modifier.fillMaxWidth().padding(horizontal = 20.dp).height(56.dp)) {
+        Row(Modifier.padding(start = 18.dp, end = 6.dp), verticalAlignment = Alignment.CenterVertically) {
+            Icon(Icons.Rounded.Search, null, tint = c.textSecondary)
+            Spacer(Modifier.width(10.dp))
+            Box(Modifier.weight(1f)) {
+                if (value.isEmpty()) Text(hint, color = c.textSecondary, style = MaterialTheme.typography.bodyLarge, maxLines = 1)
+                BasicTextField(
+                    value = value, onValueChange = onValueChange, singleLine = true,
+                    textStyle = MaterialTheme.typography.bodyLarge.copy(color = c.text),
+                    cursorBrush = SolidColor(c.accent),
+                    keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
+                    keyboardActions = KeyboardActions(onSearch = { onSearch() }),
+                    modifier = Modifier.fillMaxWidth().let { m -> focusRequester?.let { m.focusRequester(it) } ?: m }
+                )
+            }
+            if (value.isNotEmpty()) {
+                IconButton(onClick = { onValueChange("") }) {
+                    Icon(Icons.Rounded.Close, stringResource(R.string.action_clear), tint = c.textSecondary)
+                }
+            }
+        }
+    }
+}
+
+/** Station logo with branded fallback (blue circle with a note). */
+@Composable
+fun StationArt(station: RadioStation?, size: Dp, modifier: Modifier = Modifier) {
+    val c = WikarTheme.colors
+    val fallback: @Composable () -> Unit = {
+        Box(Modifier.size(size).clip(CircleShape).background(c.avatar), contentAlignment = Alignment.Center) {
+            Icon(Icons.Rounded.MusicNote, null, tint = Color.White, modifier = Modifier.size(size * 0.5f))
+        }
+    }
+    val url = station?.favicon?.takeIf { it.startsWith("http", true) }
+    if (url == null) {
+        Box(modifier) { fallback() }
+    } else {
+        SubcomposeAsyncImage(
+            model = url, contentDescription = null, contentScale = ContentScale.Crop,
+            modifier = modifier.size(size).clip(CircleShape).background(Color.White),
+            loading = { fallback() }, error = { fallback() }
+        )
+    }
+}
+
+/** One station in a list: logo, name, location/genre, optional bitrate and favourite toggle. */
+@Composable
+fun StationRow(
+    station: RadioStation,
+    subtitle: String,
+    isFavorite: Boolean,
+    isCurrent: Boolean,
+    onClick: () -> Unit,
+    onToggleFavorite: () -> Unit,
+    modifier: Modifier = Modifier,
+    leading: (@Composable () -> Unit)? = null
+) {
+    val c = WikarTheme.colors
+    WikarCard(onClick = onClick, modifier = modifier.fillMaxWidth().padding(horizontal = 20.dp)) {
+        Row(Modifier.heightIn(min = 66.dp).padding(start = 12.dp, end = 4.dp, top = 8.dp, bottom = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+            leading?.invoke()
+            StationArt(station, 42.dp)
+            Spacer(Modifier.width(12.dp))
+            Column(Modifier.weight(1f)) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    if (isCurrent) {
+                        Icon(Icons.Rounded.GraphicEq, stringResource(R.string.cd_now_playing), tint = c.accent, modifier = Modifier.size(16.dp))
+                        Spacer(Modifier.width(4.dp))
+                    }
+                    Text(
+                        station.name, style = MaterialTheme.typography.titleSmall,
+                        color = if (isCurrent) c.accent else c.text, maxLines = 1, overflow = TextOverflow.Ellipsis
+                    )
+                }
+                if (subtitle.isNotBlank()) {
+                    Text(subtitle, style = MaterialTheme.typography.bodySmall, color = c.textSecondary, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                }
+            }
+            if (station.bitrate > 0) {
+                Text(
+                    stringResource(R.string.bitrate_kbps, station.bitrate), style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Normal),
+                    color = c.textSecondary
+                )
+            }
+            FavoriteButton(isFavorite, onToggleFavorite)
+        }
+    }
+}
+
+@Composable
+fun FavoriteButton(isFavorite: Boolean, onToggle: () -> Unit, size: Dp = 24.dp) {
+    val c = WikarTheme.colors
+    IconButton(onClick = onToggle) {
+        Icon(
+            if (isFavorite) Icons.Rounded.Favorite else Icons.Rounded.FavoriteBorder,
+            stringResource(if (isFavorite) R.string.action_remove_favorite else R.string.action_add_favorite),
+            tint = if (isFavorite) c.favorite else c.accent, modifier = Modifier.size(size)
+        )
+    }
+}
+
+/** Row with emoji/flag, title, subtitle and chevron (continents, countries). */
+@Composable
+fun NavigationRow(leading: String, title: String, subtitle: String?, onClick: () -> Unit, modifier: Modifier = Modifier) {
+    val c = WikarTheme.colors
+    WikarCard(onClick = onClick, modifier = modifier.fillMaxWidth().padding(horizontal = 20.dp)) {
+        Row(Modifier.heightIn(min = 72.dp).padding(horizontal = 20.dp), verticalAlignment = Alignment.CenterVertically) {
+            Text(leading, fontSize = 27.sp)
+            Spacer(Modifier.width(16.dp))
+            Column(Modifier.weight(1f).padding(vertical = 12.dp)) {
+                Text(title, style = MaterialTheme.typography.titleMedium, color = c.text, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                if (!subtitle.isNullOrBlank()) Text(subtitle, style = MaterialTheme.typography.bodySmall, color = c.textSecondary)
+            }
+            Icon(Icons.AutoMirrored.Rounded.KeyboardArrowRight, null, tint = c.textSecondary)
+        }
+    }
+}
+
+@Composable
+fun WikarChip(text: String, selected: Boolean = false, onClick: () -> Unit, modifier: Modifier = Modifier) {
+    val c = WikarTheme.colors
+    Surface(
+        onClick = onClick, shape = WikarShapes.pill,
+        color = if (selected) c.accent else c.field,
+        modifier = modifier.heightIn(min = 36.dp)
+    ) {
+        Box(Modifier.padding(horizontal = 16.dp, vertical = 9.dp), contentAlignment = Alignment.Center) {
+            Text(text, style = MaterialTheme.typography.labelLarge.copy(fontSize = 13.sp), color = if (selected) Color.White else c.text, maxLines = 1)
+        }
+    }
+}
+
+@Composable
+fun InfoCard(text: String, modifier: Modifier = Modifier, icon: ImageVector? = null) {
+    val c = WikarTheme.colors
+    Surface(shape = WikarShapes.tile, color = c.info, modifier = modifier.fillMaxWidth().padding(horizontal = 20.dp)) {
+        Row(Modifier.padding(horizontal = 20.dp, vertical = 18.dp), verticalAlignment = Alignment.CenterVertically) {
+            if (icon != null) {
+                Icon(icon, null, tint = c.onInfo, modifier = Modifier.size(20.dp))
+                Spacer(Modifier.width(12.dp))
+            }
+            Text(text, style = MaterialTheme.typography.bodySmall, color = c.onInfo)
+        }
+    }
+}
+
+@Composable
+fun LoadingState(modifier: Modifier = Modifier) {
+    Box(modifier.fillMaxWidth().padding(32.dp), contentAlignment = Alignment.Center) {
+        CircularProgressIndicator(color = WikarTheme.colors.accent, strokeWidth = 3.dp)
+    }
+}
+
+@Composable
+fun MessageState(
+    icon: ImageVector,
+    title: String,
+    text: String? = null,
+    actionLabel: String? = null,
+    onAction: (() -> Unit)? = null,
+    modifier: Modifier = Modifier
+) {
+    val c = WikarTheme.colors
+    Column(
+        modifier.fillMaxWidth().padding(horizontal = 32.dp, vertical = 28.dp),
+        horizontalAlignment = Alignment.CenterHorizontally
+    ) {
+        Box(Modifier.size(64.dp).clip(CircleShape).background(c.field), contentAlignment = Alignment.Center) {
+            Icon(icon, null, tint = c.accent, modifier = Modifier.size(30.dp))
+        }
+        Spacer(Modifier.height(14.dp))
+        Text(title, style = MaterialTheme.typography.titleMedium, color = c.text)
+        if (!text.isNullOrBlank()) {
+            Spacer(Modifier.height(6.dp))
+            Text(text, style = MaterialTheme.typography.bodyMedium, color = c.textSecondary, textAlign = androidx.compose.ui.text.style.TextAlign.Center)
+        }
+        if (actionLabel != null && onAction != null) {
+            Spacer(Modifier.height(10.dp))
+            TextButton(onClick = onAction) { Text(actionLabel, color = c.accent, style = MaterialTheme.typography.labelLarge) }
+        }
+    }
+}
+
+@Composable
+fun ErrorState(onRetry: () -> Unit, modifier: Modifier = Modifier) = MessageState(
+    icon = Icons.Rounded.Refresh,
+    title = stringResource(R.string.error_network_title),
+    text = stringResource(R.string.error_network_text),
+    actionLabel = stringResource(R.string.action_retry),
+    onAction = onRetry,
+    modifier = modifier
+)
+
+/** Clickable row for settings lists. */
+@Composable
+fun SettingsRow(
+    title: String,
+    value: String? = null,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    trailing: (@Composable () -> Unit)? = null
+) {
+    val c = WikarTheme.colors
+    WikarCard(onClick = onClick, modifier = modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 3.dp)) {
+        Row(Modifier.heightIn(min = 54.dp).padding(horizontal = 18.dp), verticalAlignment = Alignment.CenterVertically) {
+            Text(title, style = MaterialTheme.typography.labelLarge, color = c.text, modifier = Modifier.weight(1f).padding(vertical = 14.dp))
+            if (trailing != null) trailing() else {
+                if (value != null) Text(value, style = MaterialTheme.typography.bodySmall, color = c.textSecondary, maxLines = 1)
+                Icon(Icons.AutoMirrored.Rounded.KeyboardArrowRight, null, tint = c.textSecondary, modifier = Modifier.padding(start = 4.dp))
+            }
+        }
+    }
+}
+
+val ListContentPadding = PaddingValues(bottom = 24.dp)
+val ItemSpacing = Arrangement.spacedBy(10.dp)
+
