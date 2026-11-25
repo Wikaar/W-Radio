@@ -13,6 +13,7 @@
 ![Jetpack Compose](https://img.shields.io/badge/Jetpack%20Compose-Material%203-4285F4?logo=jetpackcompose&logoColor=white)
 ![Media3](https://img.shields.io/badge/Media3-ExoPlayer-19BDEB)
 ![Room](https://img.shields.io/badge/Room-2.6-071525)
+![License](https://img.shields.io/badge/License-MIT-yellow)
 ![GitHub](https://img.shields.io/badge/GitHub-Wikaar%2FOnline--radio--1.0-181717?logo=github)
 
 [Русская версия](README.md) · [Roadmap](docs/ROADMAP.md) · [Releases](https://github.com/Wikaar/Online-radio-1.0/releases)
@@ -79,7 +80,7 @@ Details: [docs/ROADMAP.md](docs/ROADMAP.md).
 
 ## ⚖️ License
 
-No license has been chosen yet. Until a `LICENSE` file is added, the code and artwork are not licensed for free use or redistribution.
+Released under the [MIT License](LICENSE): free to use, modify and distribute, including commercially, as long as **the author is credited** by keeping the `Copyright (c) 2026 Wikaar` notice and the license text in all copies.
 
 ## 🔗 Links
 

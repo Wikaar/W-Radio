@@ -13,6 +13,7 @@
 ![Jetpack Compose](https://img.shields.io/badge/Jetpack%20Compose-Material%203-4285F4?logo=jetpackcompose&logoColor=white)
 ![Media3](https://img.shields.io/badge/Media3-ExoPlayer-19BDEB)
 ![Room](https://img.shields.io/badge/Room-2.6-071525)
+![License](https://img.shields.io/badge/License-MIT-yellow)
 ![GitHub](https://img.shields.io/badge/GitHub-Wikaar%2FOnline--radio--1.0-181717?logo=github)
 
 [English version](README.en.md) · [План развития](docs/ROADMAP.md) · [Releases](https://github.com/Wikaar/Online-radio-1.0/releases)
@@ -79,7 +80,7 @@ gradle :app:assembleDebug
 
 ## ⚖️ Лицензия
 
-Лицензия пока не выбрана. Пока в репозитории нет файла `LICENSE`, код и графика не разрешены к свободному использованию и распространению.
+Проект распространяется под лицензией [MIT](LICENSE): его можно свободно использовать, изменять и распространять, в том числе в коммерческих целях, при условии **упоминания автора** — сохранения строки `Copyright (c) 2026 Wikaar` и текста лицензии во всех копиях.
 
 ## 🔗 Ссылки
 
