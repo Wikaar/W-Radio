@@ -28,15 +28,17 @@
 
 ## ⚙️ Features
 
-- ✅ Directory of thousands of stations ([Radio Browser](https://www.radio-browser.info/))
-- ✅ Station search with country and continent filters
-- ✅ Favorites saved permanently
+- ✅ Thousands of stations ([Radio Browser](https://www.radio-browser.info/)): World → continent → country → region
+- ✅ Search by name and genre with history, quick genres and paging
+- ✅ Favorites with your own order (drag & drop) and recently played
+- ✅ Honest player states, automatic reconnect, previous/next station
+- ✅ Last station restored, optional autoplay, sleep timer
 - ✅ Background playback with notification controls
-- ✅ Android Auto support
+- ✅ Android Auto: favorites, recent, popular, countries, voice search
 - ✅ Home-screen widget that resumes the last station
-- ✅ Light / dark theme and custom wallpaper
-- ✅ Multilingual UI: Русский, Deutsch, English
-- ✅ Stream availability check and station logos
+- ✅ Light / dark / system theme, built-in wallpapers or your own image
+- ✅ Language: system, Русский, Deutsch, English
+- ✅ HTTPS first, HLS support, stream availability check
 
 ## 🖼️ Screenshots
 
@@ -71,8 +73,7 @@ The APK ends up in `app/build/outputs/apk/debug/app-debug.apk`. GitHub Actions b
 
 ## 🚀 Roadmap
 
-- [ ] Extended Android Auto features
-- [ ] Richer widget (track information)
+- [ ] Current track title (ICY metadata) in player and widget
 - [ ] Equalizer and sound settings
 - [ ] Favorites sync (optional)
 
