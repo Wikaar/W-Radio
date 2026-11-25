@@ -1,0 +1,87 @@
+<div align="center">
+
+<img src="docs/images/wikar-radio-logo.png" alt="Wikar Radio" width="160" />
+
+# Wikar Radio
+
+**Android Internet Radio Player**
+
+*Listen to radio from all over the world.*
+
+![Android](https://img.shields.io/badge/Android-8.0%2B-3DDC84?logo=android&logoColor=white)
+![Kotlin](https://img.shields.io/badge/Kotlin-2.0-7F52FF?logo=kotlin&logoColor=white)
+![Jetpack Compose](https://img.shields.io/badge/Jetpack%20Compose-Material%203-4285F4?logo=jetpackcompose&logoColor=white)
+![Media3](https://img.shields.io/badge/Media3-ExoPlayer-19BDEB)
+![Room](https://img.shields.io/badge/Room-2.6-071525)
+![GitHub](https://img.shields.io/badge/GitHub-Wikaar%2FOnline--radio--1.0-181717?logo=github)
+
+[Русская версия](README.md) · [Roadmap](docs/ROADMAP.md) · [Releases](https://github.com/Wikaar/Online-radio-1.0/releases)
+
+</div>
+
+---
+
+## 📡 About
+
+**Wikar Radio** is an Android internet radio player. It is simple, fast and capable, built around easy search, reliable background playback and plenty of ways to personalize the look.
+
+## ⚙️ Features
+
+- ✅ Directory of thousands of stations ([Radio Browser](https://www.radio-browser.info/))
+- ✅ Station search with country and continent filters
+- ✅ Favorites saved permanently
+- ✅ Background playback with notification controls
+- ✅ Android Auto support
+- ✅ Home-screen widget that resumes the last station
+- ✅ Light / dark theme and custom wallpaper
+- ✅ Multilingual UI: Русский, Deutsch, English
+- ✅ Stream availability check and station logos
+
+## 🖼️ Screenshots
+
+Screenshots of the running app will be added here once they are captured on a device.
+
+## 🧩 Tech stack
+
+- **Kotlin**
+- **Jetpack Compose** (Material 3)
+- **Android Media3** (ExoPlayer)
+- **Room Database**
+- **Radio Browser API**
+- **Coil** (image loading)
+- **Android Auto** (MediaLibraryService)
+- **Widget** (home-screen widget)
+
+## ⬇️ Installation
+
+1. Open [Releases](https://github.com/Wikaar/Online-radio-1.0/releases) (or the [Actions](https://github.com/Wikaar/Online-radio-1.0/actions) tab: the `wikar-radio-debug` artifact of the latest successful build).
+2. Download the latest APK.
+3. Install it on Android 8.0+.
+
+### Building from source
+
+Requires JDK 17 and Gradle 8.9 (there is no Gradle Wrapper in the repository):
+
+```bash
+gradle :app:assembleDebug
+```
+
+The APK ends up in `app/build/outputs/apk/debug/app-debug.apk`. GitHub Actions builds it automatically on every push to `main` and for pull requests.
+
+## 🚀 Roadmap
+
+- [ ] Extended Android Auto features
+- [ ] Richer widget (track information)
+- [ ] Equalizer and sound settings
+- [ ] Favorites sync (optional)
+
+Details: [docs/ROADMAP.md](docs/ROADMAP.md).
+
+## ⚖️ License
+
+No license has been chosen yet. Until a `LICENSE` file is added, the code and artwork are not licensed for free use or redistribution.
+
+## 🔗 Links
+
+- Repository: [github.com/Wikaar/Online-radio-1.0](https://github.com/Wikaar/Online-radio-1.0)
+- Releases: [github.com/Wikaar/Online-radio-1.0/releases](https://github.com/Wikaar/Online-radio-1.0/releases)
