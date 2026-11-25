@@ -19,7 +19,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import de.wikaar.wikarradio.data.ThemeMode
 
-/** Palette taken from the design package (design/screens/*.svg). */
+/** Palette taken from the design package (design/screens, SVG mock-ups). */
 @Immutable
 data class WikarColors(
     val isDark: Boolean,
