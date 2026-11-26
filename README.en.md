@@ -59,7 +59,7 @@ Screenshots of the running app will be added here once they are captured on a de
 
 1. Open [Releases](https://github.com/Wikaar/Online-radio-1.0/releases) (or the [Actions](https://github.com/Wikaar/Online-radio-1.0/actions) tab: the `wikar-radio-debug` artifact of the latest successful build).
 2. Download the latest APK.
-3. Install it on Android 8.0+.
+3. Install it on Android 8.0+. From version 1.1.3 on, updates install over the previous version.
 
 ### Building from source
 

@@ -59,7 +59,7 @@
 
 1. Перейди в раздел [Releases](https://github.com/Wikaar/Online-radio-1.0/releases) (или во вкладку [Actions](https://github.com/Wikaar/Online-radio-1.0/actions): там артефакт `wikar-radio-debug` из последней успешной сборки).
 2. Скачай последнюю версию APK.
-3. Установи приложение на Android 8.0+.
+3. Установи приложение на Android 8.0+. Начиная с версии 1.1.3 обновления ставятся поверх старой версии.
 
 ### Сборка из исходников
 
