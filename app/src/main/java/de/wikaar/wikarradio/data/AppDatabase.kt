@@ -29,13 +29,15 @@ data class FavoriteStation(
     @ColumnInfo(defaultValue = "") val state: String = "",
     @ColumnInfo(defaultValue = "0") val bitrate: Int = 0,
     @ColumnInfo(defaultValue = "") val codec: String = "",
-    @ColumnInfo(defaultValue = "0") val position: Int = 0
+    @ColumnInfo(defaultValue = "0") val position: Int = 0,
+    @ColumnInfo(defaultValue = "") val homepage: String = "",
+    @ColumnInfo(defaultValue = "0") val hls: Boolean = false
 ) {
-    fun toRadioStation() = RadioStation(id, name, country, tags, streamUrl, favicon, countryCode, state, bitrate, codec)
+    fun toRadioStation() = RadioStation(id, name, country, tags, streamUrl, favicon, countryCode, state, bitrate, codec, homepage, hls)
 
     companion object {
         fun from(s: RadioStation, position: Int = 0) = FavoriteStation(
-            s.id, s.name, s.country, s.tags, s.streamUrl, s.favicon, s.countryCode, s.state, s.bitrate, s.codec, position
+            s.id, s.name, s.country, s.tags, s.streamUrl, s.favicon, s.countryCode, s.state, s.bitrate, s.codec, position, s.homepage, s.hls
         )
     }
 }
@@ -52,13 +54,15 @@ data class RecentStation(
     val state: String,
     val bitrate: Int,
     val codec: String,
-    val playedAt: Long
+    val playedAt: Long,
+    @ColumnInfo(defaultValue = "") val homepage: String = "",
+    @ColumnInfo(defaultValue = "0") val hls: Boolean = false
 ) {
-    fun toRadioStation() = RadioStation(id, name, country, tags, streamUrl, favicon, countryCode, state, bitrate, codec)
+    fun toRadioStation() = RadioStation(id, name, country, tags, streamUrl, favicon, countryCode, state, bitrate, codec, homepage, hls)
 
     companion object {
         fun from(s: RadioStation, playedAt: Long) = RecentStation(
-            s.id, s.name, s.country, s.tags, s.streamUrl, s.favicon, s.countryCode, s.state, s.bitrate, s.codec, playedAt
+            s.id, s.name, s.country, s.tags, s.streamUrl, s.favicon, s.countryCode, s.state, s.bitrate, s.codec, playedAt, s.homepage, s.hls
         )
     }
 }
@@ -144,7 +148,7 @@ object FavoriteOrder {
     }
 }
 
-@Database(entities = [FavoriteStation::class, RecentStation::class], version = 2, exportSchema = false)
+@Database(entities = [FavoriteStation::class, RecentStation::class], version = 3, exportSchema = false)
 abstract class AppDatabase : RoomDatabase() {
     abstract fun stations(): StationDao
 
@@ -169,11 +173,21 @@ abstract class AppDatabase : RoomDatabase() {
             }
         }
 
+        /** v3: station website (for logo fallback) and HLS flag. */
+        val MIGRATION_2_3 = object : Migration(2, 3) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                for (table in listOf("favorite_stations", "recent_stations")) {
+                    db.execSQL("ALTER TABLE $table ADD COLUMN homepage TEXT NOT NULL DEFAULT ''")
+                    db.execSQL("ALTER TABLE $table ADD COLUMN hls INTEGER NOT NULL DEFAULT 0")
+                }
+            }
+        }
+
         @Volatile private var instance: AppDatabase? = null
 
         fun get(context: Context): AppDatabase = instance ?: synchronized(this) {
             instance ?: Room.databaseBuilder(context.applicationContext, AppDatabase::class.java, "wikar-radio.db")
-                .addMigrations(MIGRATION_1_2)
+                .addMigrations(MIGRATION_1_2, MIGRATION_2_3)
                 .build().also { instance = it }
         }
     }

@@ -9,7 +9,10 @@ import androidx.media3.common.C
 import androidx.media3.common.MediaItem
 import androidx.media3.common.MediaMetadata
 import androidx.media3.common.Player
+import androidx.media3.datasource.DefaultDataSource
+import androidx.media3.datasource.DefaultHttpDataSource
 import androidx.media3.exoplayer.ExoPlayer
+import androidx.media3.exoplayer.source.DefaultMediaSourceFactory
 import androidx.media3.session.LibraryResult
 import androidx.media3.session.MediaLibraryService
 import androidx.media3.session.MediaSession
@@ -49,7 +52,16 @@ class RadioPlaybackService : MediaLibraryService() {
 
     override fun onCreate() {
         super.onCreate()
-        val player = ExoPlayer.Builder(this).build().apply {
+        // Many stations redirect http → https (or back); ExoPlayer refuses that unless allowed.
+        // Some Icecast/SHOUTcast servers also reject unknown clients, so send a browser-like user agent.
+        val httpFactory = DefaultHttpDataSource.Factory()
+            .setUserAgent(STREAM_USER_AGENT)
+            .setAllowCrossProtocolRedirects(true)
+            .setConnectTimeoutMs(12_000)
+            .setReadTimeoutMs(20_000)
+        val mediaSourceFactory = DefaultMediaSourceFactory(this)
+            .setDataSourceFactory(DefaultDataSource.Factory(this, httpFactory))
+        val player = ExoPlayer.Builder(this).setMediaSourceFactory(mediaSourceFactory).build().apply {
             setAudioAttributes(
                 AudioAttributes.Builder().setUsage(C.USAGE_MEDIA).setContentType(C.AUDIO_CONTENT_TYPE_MUSIC).build(),
                 true
@@ -62,6 +74,8 @@ class RadioPlaybackService : MediaLibraryService() {
                     RadioWidgetProvider.updateAll(this@RadioPlaybackService)
                     serviceScope.launch {
                         runCatching { container.database.stations().addRecent(station, System.currentTimeMillis()) }
+                        // Radio Browser asks clients to report plays; it keeps popularity and stream checks current.
+                        runCatching { container.stations.reportClick(station.id) }
                     }
                 }
             })
@@ -279,5 +293,6 @@ class RadioPlaybackService : MediaLibraryService() {
         const val COUNTRIES = "countries"
         const val COUNTRY_PREFIX = "country:"
         const val SEARCH = "search"
+        val STREAM_USER_AGENT = "Mozilla/5.0 (Linux; Android ${android.os.Build.VERSION.RELEASE}) WikarRadio/${BuildConfig.VERSION_NAME}"
     }
 }

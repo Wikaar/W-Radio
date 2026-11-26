@@ -36,6 +36,11 @@ class RadioBrowserApi(private val userAgent: String) {
         return RadioBrowserParser.parseStations(get("/json/stations/search", params))
     }
 
+    /** Play report (Radio Browser API etiquette); the answer is not needed. */
+    suspend fun click(stationId: String) {
+        if (stationId.isNotBlank()) get("/json/url/${encodePath(stationId)}", emptyList())
+    }
+
     suspend fun countries(): List<CountryInfo> =
         RadioBrowserParser.parseCountries(get("/json/countries", listOf("hidebroken" to "true")))
 
@@ -47,12 +52,13 @@ class RadioBrowserApi(private val userAgent: String) {
 
     private suspend fun get(path: String, params: List<Pair<String, String>>): String = withContext(Dispatchers.IO) {
         val query = params.joinToString("&") { (k, v) -> "$k=${URLEncoder.encode(v, "UTF-8")}" }
+        val suffix = if (query.isEmpty()) "" else "?$query"
         var lastError: Exception? = null
         val start = preferredHost
         for (step in HOSTS.indices) {
             val index = (start + step) % HOSTS.size
             try {
-                val body = download("https://${HOSTS[index]}$path?$query")
+                val body = download("https://${HOSTS[index]}$path$suffix")
                 preferredHost = index
                 return@withContext body
             } catch (e: CancellationException) {

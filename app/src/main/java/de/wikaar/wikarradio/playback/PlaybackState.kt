@@ -4,6 +4,8 @@ import androidx.media3.common.PlaybackException
 import androidx.media3.common.Player
 import de.wikaar.wikarradio.data.RadioStation
 
+enum class ErrorReason { NETWORK, SERVER, FORMAT, OTHER }
+
 enum class PlayerStatus { IDLE, LOADING, BUFFERING, PLAYING, PAUSED, ERROR, RECONNECTING }
 
 data class PlaybackUiState(
@@ -46,6 +48,22 @@ object PlayerStatusResolver {
         PlaybackException.ERROR_CODE_BEHIND_LIVE_WINDOW,
         PlaybackException.ERROR_CODE_TIMEOUT
     )
+
+    /** Short, user-facing cause of a playback error (Media3 error code ranges: 2xxx I/O, 3xxx parsing, 4xxx decoding). */
+    fun reason(errorCode: Int?): ErrorReason = when (errorCode) {
+        null -> ErrorReason.OTHER
+        PlaybackException.ERROR_CODE_IO_NETWORK_CONNECTION_FAILED,
+        PlaybackException.ERROR_CODE_IO_NETWORK_CONNECTION_TIMEOUT,
+        PlaybackException.ERROR_CODE_IO_UNSPECIFIED,
+        PlaybackException.ERROR_CODE_TIMEOUT -> ErrorReason.NETWORK
+        PlaybackException.ERROR_CODE_IO_BAD_HTTP_STATUS,
+        PlaybackException.ERROR_CODE_IO_FILE_NOT_FOUND,
+        PlaybackException.ERROR_CODE_IO_NO_PERMISSION,
+        PlaybackException.ERROR_CODE_IO_CLEARTEXT_NOT_PERMITTED -> ErrorReason.SERVER
+        PlaybackException.ERROR_CODE_IO_INVALID_HTTP_CONTENT_TYPE -> ErrorReason.FORMAT
+        in 3000..4999 -> ErrorReason.FORMAT
+        else -> ErrorReason.OTHER
+    }
 
     /** 2 s, 4 s, 8 s … capped. */
     fun backoffMs(attempt: Int): Long = (2000L shl attempt.coerceIn(0, 4)).coerceAtMost(30_000L)

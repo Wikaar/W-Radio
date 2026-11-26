@@ -42,6 +42,8 @@ class StationRepository(private val api: RadioBrowserApi) {
         return (byName + byTag).distinctBy { it.id }
     }
 
+    suspend fun reportClick(stationId: String) = api.click(stationId)
+
     private fun now() = System.currentTimeMillis()
     private fun fresh(time: Long) = now() - time < CACHE_MS
 

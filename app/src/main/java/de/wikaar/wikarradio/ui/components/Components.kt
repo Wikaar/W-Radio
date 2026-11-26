@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
@@ -37,6 +38,11 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.SideEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -57,6 +63,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import coil.compose.SubcomposeAsyncImage
+import coil.compose.SubcomposeAsyncImageContent
 import de.wikaar.wikarradio.R
 import de.wikaar.wikarradio.data.RadioStation
 import de.wikaar.wikarradio.ui.theme.WikarShapes
@@ -191,23 +198,34 @@ fun SearchField(
     }
 }
 
-/** Station logo with branded fallback (blue circle with a note). */
+/**
+ * Station logo: tries the catalog favicon, then icons from the station website, then a branded fallback.
+ * Logos are fitted (not cropped) on a white disc so wide wordmarks stay readable.
+ */
 @Composable
 fun StationArt(station: RadioStation?, size: Dp, modifier: Modifier = Modifier) {
     val c = WikarTheme.colors
-    val fallback: @Composable () -> Unit = {
-        Box(Modifier.size(size).clip(CircleShape).background(c.avatar), contentAlignment = Alignment.Center) {
+    val candidates = remember(station?.id, station?.favicon, station?.homepage) { station?.logoCandidates.orEmpty() }
+    var index by remember(candidates) { mutableIntStateOf(0) }
+    val url = candidates.getOrNull(index)
+    if (url == null) {
+        Box(modifier.size(size).clip(CircleShape).background(c.avatar), contentAlignment = Alignment.Center) {
             Icon(Icons.Rounded.MusicNote, null, tint = Color.White, modifier = Modifier.size(size * 0.5f))
         }
-    }
-    val url = station?.favicon?.takeIf { it.startsWith("http", true) }
-    if (url == null) {
-        Box(modifier) { fallback() }
     } else {
         SubcomposeAsyncImage(
-            model = url, contentDescription = null, contentScale = ContentScale.Crop,
-            modifier = modifier.size(size).clip(CircleShape).background(Color.White),
-            loading = { fallback() }, error = { fallback() }
+            model = url, contentDescription = null, contentScale = ContentScale.Fit,
+            modifier = modifier.size(size).clip(CircleShape).background(Color.White).padding(size * 0.08f),
+            loading = {
+                Box(Modifier.fillMaxSize().clip(CircleShape).background(c.avatar))
+            },
+            error = { SideEffect { index++ } },
+            success = {
+                // Tiny favicons (16–32 px) look broken when scaled up: skip to the next source.
+                val drawable = it.result.drawable
+                if (drawable.intrinsicWidth in 1 until 24 && index < candidates.lastIndex) SideEffect { index++ }
+                SubcomposeAsyncImageContent()
+            }
         )
     }
 }

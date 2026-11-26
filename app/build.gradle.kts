@@ -11,8 +11,8 @@ android {
         applicationId = "de.wikaar.wikarradio"
         minSdk = 26
         targetSdk = 35
-        versionCode = 7
-        versionName = "1.1"
+        versionCode = 9
+        versionName = "1.1.2"
     }
     androidResources {
         @Suppress("UnstableApiUsage")
@@ -48,6 +48,8 @@ dependencies {
     implementation("androidx.room:room-ktx:2.6.1")
     ksp("androidx.room:room-compiler:2.6.1")
     implementation("io.coil-kt:coil-compose:2.7.0")
+    implementation("io.coil-kt:coil-svg:2.7.0")
+    implementation("com.squareup.okhttp3:okhttp:4.12.0")
     implementation("sh.calvin.reorderable:reorderable:2.4.3")
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.9.0")
     debugImplementation("androidx.compose.ui:ui-tooling")

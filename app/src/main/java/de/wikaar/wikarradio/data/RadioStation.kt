@@ -5,6 +5,7 @@ import android.net.Uri
 import android.os.Bundle
 import androidx.media3.common.MediaItem
 import androidx.media3.common.MediaMetadata
+import androidx.media3.common.MimeTypes
 
 data class RadioStation(
     val id: String,
@@ -17,8 +18,25 @@ data class RadioStation(
     val state: String = "",
     val bitrate: Int = 0,
     val codec: String = "",
-    val homepage: String = ""
+    val homepage: String = "",
+    val hls: Boolean = false
 ) {
+    /** HLS is flagged by the catalog; for saved stations fall back to the URL. */
+    val isHls: Boolean get() = hls || streamUrl.substringBefore('?').endsWith(".m3u8", ignoreCase = true)
+
+    /** Logo candidates: catalog favicon, then icons from the station's own website. */
+    val logoCandidates: List<String>
+        get() {
+            val list = mutableListOf<String>()
+            favicon.takeIf { it.startsWith("http", true) }?.let(list::add)
+            val host = runCatching { java.net.URI(homepage.trim()).host }.getOrNull()
+            if (homepage.startsWith("http", true) && !host.isNullOrBlank()) {
+                list += "https://$host/apple-touch-icon.png"
+                list += "https://$host/favicon.ico"
+            }
+            return list.distinct()
+        }
+
     val tagList: List<String>
         get() = tags.split(',').map { it.trim() }.filter { it.isNotEmpty() }
 
@@ -35,6 +53,7 @@ private const val EXTRA_STATE = "de.wikaar.wikarradio.state"
 private const val EXTRA_BITRATE = "de.wikaar.wikarradio.bitrate"
 private const val EXTRA_CODEC = "de.wikaar.wikarradio.codec"
 private const val EXTRA_HOMEPAGE = "de.wikaar.wikarradio.homepage"
+private const val EXTRA_HLS = "de.wikaar.wikarradio.hls"
 
 /**
  * Builds a playable item. The stream address is also stored in RequestMetadata, because
@@ -46,6 +65,7 @@ fun RadioStation.toMediaItem(): MediaItem {
     return MediaItem.Builder()
         .setMediaId(id)
         .setUri(uri)
+        .setMimeType(if (isHls) MimeTypes.APPLICATION_M3U8 else null)
         .setRequestMetadata(MediaItem.RequestMetadata.Builder().setMediaUri(uri).build())
         .setMediaMetadata(
             MediaMetadata.Builder()
@@ -64,6 +84,7 @@ fun RadioStation.toMediaItem(): MediaItem {
                     putString(EXTRA_CODEC, codec)
                     putString(EXTRA_HOMEPAGE, homepage)
                     putString("country", country)
+                    putBoolean(EXTRA_HLS, hls)
                 })
                 .build()
         )
@@ -86,7 +107,8 @@ fun MediaItem.toRadioStation(): RadioStation? {
         state = extras?.getString(EXTRA_STATE).orEmpty(),
         bitrate = extras?.getInt(EXTRA_BITRATE) ?: 0,
         codec = extras?.getString(EXTRA_CODEC).orEmpty(),
-        homepage = extras?.getString(EXTRA_HOMEPAGE).orEmpty()
+        homepage = extras?.getString(EXTRA_HOMEPAGE).orEmpty(),
+        hls = extras?.getBoolean(EXTRA_HLS) ?: false
     )
 }
 
@@ -99,7 +121,7 @@ object LastStation {
             .putString("id", s.id).putString("name", s.name).putString("country", s.country)
             .putString("tags", s.tags).putString("url", s.streamUrl).putString("favicon", s.favicon)
             .putString("countryCode", s.countryCode).putString("state", s.state)
-            .putInt("bitrate", s.bitrate).putString("codec", s.codec).putString("homepage", s.homepage)
+            .putInt("bitrate", s.bitrate).putString("codec", s.codec).putString("homepage", s.homepage).putBoolean("hls", s.hls)
             .apply()
     }
 
@@ -111,7 +133,8 @@ object LastStation {
             id, p.getString("name", "").orEmpty(), p.getString("country", "").orEmpty(),
             p.getString("tags", "").orEmpty(), url, p.getString("favicon", "").orEmpty(),
             p.getString("countryCode", "").orEmpty(), p.getString("state", "").orEmpty(),
-            p.getInt("bitrate", 0), p.getString("codec", "").orEmpty(), p.getString("homepage", "").orEmpty()
+            p.getInt("bitrate", 0), p.getString("codec", "").orEmpty(), p.getString("homepage", "").orEmpty(),
+            p.getBoolean("hls", false)
         )
     }
 }
