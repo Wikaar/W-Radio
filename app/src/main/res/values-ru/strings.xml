@@ -66,6 +66,9 @@
     <string name="empty_results_title">Ничего не найдено</string>
     <string name="empty_results_text">Попробуйте другой фильтр или регион.</string>
     <string name="empty_search_text">Проверьте написание или попробуйте жанр, например «jazz».</string>
+    <string name="error_reason_network">сервер станции не отвечает</string>
+    <string name="error_reason_server">сервер отклонил запрос</string>
+    <string name="error_reason_format">формат потока не поддерживается</string>
     <string name="error_network_title">Не удалось загрузить</string>
     <string name="error_network_text">Проверьте подключение к интернету и повторите.</string>
     <string name="favorites_title">Избранное</string>

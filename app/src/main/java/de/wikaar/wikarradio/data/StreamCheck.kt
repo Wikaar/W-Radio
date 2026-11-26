@@ -23,6 +23,7 @@ object StreamCheck {
                 connection.requestMethod = "GET"
                 connection.setRequestProperty("Range", "bytes=0-0")
                 connection.setRequestProperty("Icy-MetaData", "0")
+                connection.setRequestProperty("User-Agent", "Mozilla/5.0 (Linux; Android) WikarRadio")
                 val code = connection.responseCode
                 if (code in 300..399) {
                     val location = connection.getHeaderField("Location") ?: return@withContext false

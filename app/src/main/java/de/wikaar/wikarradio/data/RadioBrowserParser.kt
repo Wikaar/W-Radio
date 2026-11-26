@@ -30,6 +30,16 @@ object RadioBrowserParser {
             ?: candidates.first()
     }
 
+    /** Makes logo URLs usable: "//host/logo.png" → https, blanks and non-web schemes dropped. */
+    fun normalizeImageUrl(raw: String): String {
+        val url = raw.trim()
+        return when {
+            url.startsWith("//") -> "https:$url"
+            url.startsWith("http://", true) || url.startsWith("https://", true) -> url
+            else -> ""
+        }
+    }
+
     fun parseStations(json: String): List<RadioStation> {
         val array = JSONArray(json)
         val seen = HashSet<String>()
@@ -46,12 +56,13 @@ object RadioBrowserParser {
                         country = item.optString("country").trim(),
                         tags = item.optString("tags").trim(),
                         streamUrl = stream,
-                        favicon = item.optString("favicon").trim(),
+                        favicon = normalizeImageUrl(item.optString("favicon")),
                         countryCode = item.optString("countrycode").trim().uppercase(),
                         state = item.optString("state").trim(),
                         bitrate = item.optInt("bitrate", 0).coerceAtLeast(0),
                         codec = item.optString("codec").trim().takeUnless { it.equals("UNKNOWN", true) }.orEmpty(),
-                        homepage = item.optString("homepage").trim()
+                        homepage = item.optString("homepage").trim(),
+                        hls = item.optInt("hls", 0) == 1 || item.optBoolean("hls", false)
                     )
                 )
             }

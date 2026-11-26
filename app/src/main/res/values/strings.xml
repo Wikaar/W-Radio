@@ -67,6 +67,9 @@
     <string name="empty_results_title">Nothing found</string>
     <string name="empty_results_text">Try another filter or region.</string>
     <string name="empty_search_text">Check the spelling or try a genre like “jazz”.</string>
+    <string name="error_reason_network">the station server does not respond</string>
+    <string name="error_reason_server">the server refused the request</string>
+    <string name="error_reason_format">this stream format is not supported</string>
     <string name="error_network_title">Could not load</string>
     <string name="error_network_text">Check your internet connection and try again.</string>
     <string name="favorites_title">Favorites</string>

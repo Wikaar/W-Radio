@@ -60,7 +60,9 @@ import de.wikaar.wikarradio.R
 import de.wikaar.wikarradio.data.PlayerStyle
 import de.wikaar.wikarradio.data.RadioStation
 import de.wikaar.wikarradio.playback.PlaybackUiState
+import de.wikaar.wikarradio.playback.ErrorReason
 import de.wikaar.wikarradio.playback.PlayerStatus
+import de.wikaar.wikarradio.playback.PlayerStatusResolver
 import de.wikaar.wikarradio.ui.appViewModel
 import de.wikaar.wikarradio.ui.components.FavoriteButton
 import de.wikaar.wikarradio.ui.components.ItemSpacing
@@ -173,7 +175,7 @@ private fun HeroRings(station: RadioStation?, size: Int) {
     val c = WikarTheme.colors
     Box(Modifier.size(size.dp).clip(CircleShape).background(c.heroRingOuter), contentAlignment = Alignment.Center) {
         Box(Modifier.size((size * 0.84f).dp).clip(CircleShape).background(c.heroRingInner), contentAlignment = Alignment.Center) {
-            if (station?.favicon?.startsWith("http", true) == true) {
+            if (station != null && station.logoCandidates.isNotEmpty()) {
                 StationArt(station, (size * 0.62f).dp)
             } else {
                 Image(
@@ -306,7 +308,15 @@ private fun StatusLine(playback: PlaybackUiState, onRetry: () -> Unit) {
         PlayerStatus.LOADING -> stringResource(R.string.status_connecting) to false
         PlayerStatus.BUFFERING -> stringResource(R.string.status_buffering_long) to false
         PlayerStatus.RECONNECTING -> stringResource(R.string.status_reconnecting_long) to false
-        PlayerStatus.ERROR -> stringResource(R.string.status_error_long) to true
+        PlayerStatus.ERROR -> {
+            val reason = when (PlayerStatusResolver.reason(playback.errorCode)) {
+                ErrorReason.NETWORK -> stringResource(R.string.error_reason_network)
+                ErrorReason.SERVER -> stringResource(R.string.error_reason_server)
+                ErrorReason.FORMAT -> stringResource(R.string.error_reason_format)
+                ErrorReason.OTHER -> null
+            }
+            (stringResource(R.string.status_error_long) + (reason?.let { ": $it" } ?: "")) to true
+        }
         PlayerStatus.PAUSED -> stringResource(R.string.status_paused_long) to false
         PlayerStatus.IDLE -> stringResource(R.string.status_idle_long) to false
     }
