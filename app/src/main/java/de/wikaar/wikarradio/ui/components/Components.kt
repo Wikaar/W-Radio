@@ -254,6 +254,21 @@ fun StationArt(station: RadioStation?, size: Dp, modifier: Modifier = Modifier) 
     }
 }
 
+/** Cover of the song playing now (AMG stations) on a disc; the station logo while there is none or it fails. */
+@Composable
+fun NowPlayingArt(station: RadioStation?, cover: String?, size: Dp, modifier: Modifier = Modifier) {
+    if (cover == null) {
+        StationArt(station, size, modifier)
+        return
+    }
+    SubcomposeAsyncImage(
+        model = cover, contentDescription = null, contentScale = ContentScale.Crop,
+        modifier = modifier.size(size).clip(CircleShape),
+        loading = { StationArt(station, size) },
+        error = { StationArt(station, size) }
+    )
+}
+
 /** One station in a list: logo, name, location/genre, optional bitrate and favourite toggle. */
 @Composable
 fun StationRow(

@@ -1,6 +1,7 @@
 package de.wikaar.wikarradio
 
 import android.net.Uri
+import android.os.Bundle
 import android.app.PendingIntent
 import android.content.Intent
 import androidx.annotation.OptIn
@@ -37,8 +38,10 @@ import de.wikaar.wikarradio.data.AmgRadio
 import de.wikaar.wikarradio.playback.TrackInfo
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withContext
@@ -53,6 +56,7 @@ class RadioPlaybackService : MediaLibraryService() {
     private var librarySession: MediaLibrarySession? = null
     private val libraryExecutor = Executors.newSingleThreadExecutor()
     private val serviceScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
+    private var nowPlaying: NowPlayingPlayer? = null
     private val container get() = (application as WikarRadioApp).container
 
     // Only touched from libraryExecutor.
@@ -72,6 +76,7 @@ class RadioPlaybackService : MediaLibraryService() {
             .setDataSourceFactory(DefaultDataSource.Factory(this, httpFactory))
         val exoPlayer = ExoPlayer.Builder(this).setMediaSourceFactory(mediaSourceFactory).build()
         val player = NowPlayingPlayer(exoPlayer)
+        nowPlaying = player
         exoPlayer.apply {
             setAudioAttributes(
                 AudioAttributes.Builder().setUsage(C.USAGE_MEDIA).setContentType(C.AUDIO_CONTENT_TYPE_MUSIC).build(),
@@ -80,8 +85,11 @@ class RadioPlaybackService : MediaLibraryService() {
             setHandleAudioBecomingNoisy(true)
             addListener(object : Player.Listener {
                 override fun onMetadata(metadata: Metadata) {
+                    val before = player.currentTrack()
                     player.onStreamMetadata(metadata)
-                    updateWidgetTrack(player.currentTrack().takeIf { exoPlayer.playWhenReady })
+                    val track = player.currentTrack()
+                    updateWidgetTrack(track.takeIf { exoPlayer.playWhenReady })
+                    if (track != null && track != before) loadCover(track)
                 }
 
                 override fun onPlayWhenReadyChanged(playWhenReady: Boolean, reason: Int) {
@@ -115,6 +123,29 @@ class RadioPlaybackService : MediaLibraryService() {
         librarySession = MediaLibrarySession.Builder(this, player, LibraryCallback())
             .setSessionActivity(openApp)
             .build()
+    }
+
+    private var coverJob: Job? = null
+
+    /**
+     * AMG stations publish the cover of the current song on amgradio.ru. Their list can lag the
+     * stream by a few seconds, so it is re-checked until it names the same song.
+     */
+    private fun loadCover(track: String) {
+        val item = nowPlaying?.currentMediaItem ?: return
+        val station = item.toRadioStation() ?: return
+        if (!AmgRadio.looksLikeAmg(station)) return
+        coverJob?.cancel()
+        coverJob = serviceScope.launch {
+            repeat(5) { attempt ->
+                if (attempt > 0) delay(8_000)
+                val live = AmgRadio.live(station)
+                if (live != null && live.cover.startsWith("http", true) && AmgRadio.sameTrack(live.track, track)) {
+                    withContext(Dispatchers.Main) { nowPlaying?.setCover(station.id, track, Uri.parse(live.cover)) }
+                    return@launch
+                }
+            }
+        }
     }
 
     private fun updateWidgetTrack(track: String?) {
@@ -163,7 +194,17 @@ class RadioPlaybackService : MediaLibraryService() {
 
         fun clearLive() {
             artwork = null
+            cover = null
             setLive(null, null)
+        }
+
+        /** Cover of the song [track] on station [mediaId]; dropped as soon as the song changes. */
+        private var cover: Triple<String, String, Uri>? = null
+
+        fun setCover(mediaId: String, track: String, uri: Uri) {
+            if (currentMediaItem?.mediaId != mediaId || currentTrack() != track || cover?.third == uri) return
+            cover = Triple(mediaId, track, uri)
+            announce()
         }
 
         /** Logo found outside the catalog (AMG Radio) for the station [mediaId]. */
@@ -201,11 +242,15 @@ class RadioPlaybackService : MediaLibraryService() {
         override fun getMediaMetadata(): MediaMetadata {
             val current = currentMediaItem ?: return super.getMediaMetadata()
             val item = current.mediaMetadata
-            val art = artwork?.takeIf { it.first == current.mediaId && item.artworkUri == null }?.second
             val track = currentTrack()
+            val coverUri = cover?.takeIf { it.first == current.mediaId && it.second == track }?.third
+            val art = coverUri ?: artwork?.takeIf { it.first == current.mediaId && item.artworkUri == null }?.second
             if (track == null && art == null) return item
             val builder = item.buildUpon()
             if (art != null) builder.setArtworkUri(art)
+            if (coverUri != null) {
+                builder.setExtras(Bundle(item.extras ?: Bundle()).apply { putString(TrackInfo.EXTRA_COVER, coverUri.toString()) })
+            }
             if (track != null) {
                 builder.setTitle(track).setDisplayTitle(track).setArtist(item.title).setSubtitle(item.title)
             }

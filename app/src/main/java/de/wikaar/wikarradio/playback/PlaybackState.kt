@@ -12,6 +12,8 @@ data class PlaybackUiState(
     val station: RadioStation? = null,
     /** Song the station reports right now ("Artist – Title"), null if it sends nothing usable. */
     val track: String? = null,
+    /** Cover of the current song (AMG stations), null otherwise. */
+    val cover: String? = null,
     val status: PlayerStatus = PlayerStatus.IDLE,
     val errorCode: Int? = null,
     val hasNext: Boolean = false,

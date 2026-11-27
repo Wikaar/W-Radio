@@ -221,6 +221,7 @@ class PlaybackConnection(
             it.copy(
                 station = station,
                 track = track,
+                cover = c.mediaMetadata.extras?.getString(TrackInfo.EXTRA_COVER)?.takeIf { track != null },
                 status = status,
                 errorCode = errorCode,
                 hasNext = c.hasNextMediaItem(),
