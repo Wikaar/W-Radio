@@ -1,5 +1,6 @@
 package de.wikaar.wikarradio
 
+import android.net.Uri
 import android.app.PendingIntent
 import android.content.Intent
 import androidx.annotation.OptIn
@@ -32,6 +33,7 @@ import de.wikaar.wikarradio.data.RadioStation
 import de.wikaar.wikarradio.data.StationQuery
 import de.wikaar.wikarradio.data.toMediaItem
 import de.wikaar.wikarradio.data.toRadioStation
+import de.wikaar.wikarradio.data.AmgRadio
 import de.wikaar.wikarradio.playback.TrackInfo
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -39,6 +41,7 @@ import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.withContext
 import java.util.concurrent.Executors
 
 /**
@@ -89,6 +92,12 @@ class RadioPlaybackService : MediaLibraryService() {
                     player.clearLive()
                     val station = mediaItem?.toRadioStation() ?: return
                     LastStation.save(this@RadioPlaybackService, station)
+                    if (station.favicon.isBlank() && AmgRadio.looksLikeAmg(station)) {
+                        serviceScope.launch {
+                            val logo = AmgRadio.logo(station) ?: return@launch
+                            withContext(Dispatchers.Main) { player.setArtwork(station.id, Uri.parse(logo)) }
+                        }
+                    }
                     RadioWidgetProvider.updateAll(this@RadioPlaybackService)
                     serviceScope.launch {
                         runCatching { container.database.stations().addRecent(station, System.currentTimeMillis()) }
@@ -152,7 +161,19 @@ class RadioPlaybackService : MediaLibraryService() {
             if (found) setLive(title, artist)
         }
 
-        fun clearLive() = setLive(null, null)
+        fun clearLive() {
+            artwork = null
+            setLive(null, null)
+        }
+
+        /** Logo found outside the catalog (AMG Radio) for the station [mediaId]. */
+        private var artwork: Pair<String, Uri>? = null
+
+        fun setArtwork(mediaId: String, uri: Uri) {
+            if (currentMediaItem?.mediaId != mediaId || artwork?.second == uri) return
+            artwork = mediaId to uri
+            announce()
+        }
 
         private fun setLive(title: String?, artist: String?) {
             if (title == liveTitle && artist == liveArtist) return
@@ -160,6 +181,10 @@ class RadioPlaybackService : MediaLibraryService() {
             liveTitle = title
             liveArtist = artist
             if (currentTrack() == before) return
+            announce()
+        }
+
+        private fun announce() {
             val md = mediaMetadata
             val events = Player.Events(FlagSet.Builder().add(Player.EVENT_MEDIA_METADATA_CHANGED).build())
             listeners.toList().forEach {
@@ -174,15 +199,17 @@ class RadioPlaybackService : MediaLibraryService() {
         }
 
         override fun getMediaMetadata(): MediaMetadata {
-            val item = currentMediaItem?.mediaMetadata ?: return super.getMediaMetadata()
-            val track = currentTrack() ?: return item
-            val station = item.title
-            return item.buildUpon()
-                .setTitle(track)
-                .setDisplayTitle(track)
-                .setArtist(station)
-                .setSubtitle(station)
-                .build()
+            val current = currentMediaItem ?: return super.getMediaMetadata()
+            val item = current.mediaMetadata
+            val art = artwork?.takeIf { it.first == current.mediaId && item.artworkUri == null }?.second
+            val track = currentTrack()
+            if (track == null && art == null) return item
+            val builder = item.buildUpon()
+            if (art != null) builder.setArtworkUri(art)
+            if (track != null) {
+                builder.setTitle(track).setDisplayTitle(track).setArtist(item.title).setSubtitle(item.title)
+            }
+            return builder.build()
         }
     }
 

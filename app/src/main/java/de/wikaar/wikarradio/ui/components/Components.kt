@@ -67,6 +67,7 @@ import androidx.compose.ui.unit.sp
 import coil.compose.SubcomposeAsyncImage
 import coil.compose.SubcomposeAsyncImageContent
 import de.wikaar.wikarradio.R
+import de.wikaar.wikarradio.data.AmgRadio
 import de.wikaar.wikarradio.data.RadioStation
 import de.wikaar.wikarradio.data.SiteIcon
 import de.wikaar.wikarradio.ui.theme.WikarShapes
@@ -212,12 +213,20 @@ fun StationArt(station: RadioStation?, size: Dp, modifier: Modifier = Modifier) 
     // Last resort: the icon the station's website declares in its HTML (looked up once per site).
     var siteIcon by remember(station?.id) { mutableStateOf<String?>(null) }
     var siteChecked by remember(station?.id) { mutableStateOf(false) }
-    val icon = siteIcon
-    val candidates = if (icon != null) (direct + icon).distinct() else direct
-    var index by remember(direct) { mutableIntStateOf(0) }
-    val url = candidates.getOrNull(index)
+    // AMG Radio stations (Ретро Хит, Русский Рок, …) often lack a catalog logo: amgradio.ru has them all.
+    var amgLogo by remember(station?.id) { mutableStateOf<String?>(null) }
+    var amgChecked by remember(station?.id) { mutableStateOf(station == null || !AmgRadio.looksLikeAmg(station)) }
+    if (!amgChecked && station != null) {
+        LaunchedEffect(station.id) {
+            amgLogo = AmgRadio.logo(station)
+            amgChecked = true
+        }
+    }
+    val candidates = (listOfNotNull(amgLogo) + direct + listOfNotNull(siteIcon)).distinct()
+    var index by remember(direct, amgChecked) { mutableIntStateOf(0) }
+    val url = if (amgChecked) candidates.getOrNull(index) else null
     val homepage = station?.homepage.orEmpty()
-    if (url == null && !siteChecked && homepage.startsWith("http", ignoreCase = true)) {
+    if (url == null && amgChecked && !siteChecked && homepage.startsWith("http", ignoreCase = true)) {
         LaunchedEffect(station?.id) {
             siteIcon = SiteIcon.find(homepage)
             siteChecked = true
