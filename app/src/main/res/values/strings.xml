@@ -109,7 +109,7 @@
     <string name="sleep_timer_off">Off</string>
     <string name="sleep_timer_minutes">%1$d minutes</string>
     <string name="sleep_timer_until">Until %1$s</string>
-    <string name="android_auto_info">Connect your phone to a car with Android Auto and open Wikar Radio among the media apps. You get Favorites, Recently played, Popular stations and Countries, plus play/pause and previous/next. The car screen is drawn by Android Auto itself, so it looks like other media apps.</string>
+    <string name="android_auto_info">Connect your phone to a car with Android Auto and open Wikar Radio among the media apps. You get Favorites, Recently played, Popular, Genres and Countries (your country first), play/pause, previous/next and a heart button to add the current station to favorites. The car screen is drawn by Android Auto itself, so it looks like other media apps.</string>
     <string name="wallpapers_title">Wallpaper</string>
     <string name="wallpapers_subtitle">Choose the app background</string>
     <string name="wallpapers_builtin">Built-in wallpapers</string>
@@ -168,4 +168,29 @@
         <item quantity="one">%d country</item>
         <item quantity="other">%d countries</item>
     </plurals>
+    <string name="settings_section_favorites">Favorites</string>
+    <string name="favorites_export">Export favorites</string>
+    <string name="favorites_export_value">Save to a file</string>
+    <string name="favorites_import">Import favorites</string>
+    <string name="favorites_import_value">Add from a file</string>
+    <string name="favorites_export_done">Stations saved: %1$d</string>
+    <string name="favorites_import_done">Added: %1$d, already there: %2$d</string>
+    <string name="favorites_backup_error">Couldn\'t read or write the file</string>
+    <string name="settings_equalizer">Equalizer</string>
+    <string name="eq_off">Off</string>
+    <string name="eq_enabled">Equalizer on</string>
+    <string name="eq_presets">Presets</string>
+    <string name="eq_bands">Bands</string>
+    <string name="eq_unsupported">This device has no equalizer.</string>
+    <string name="eq_preset_flat">Flat</string>
+    <string name="eq_preset_bass">Bass boost</string>
+    <string name="eq_preset_rock">Rock</string>
+    <string name="eq_preset_pop">Pop</string>
+    <string name="eq_preset_voice">Voice</string>
+    <string name="eq_preset_jazz">Jazz</string>
+    <string name="eq_preset_classical">Classical</string>
+    <string name="eq_preset_custom">Custom</string>
+    <string name="auto_genres">Genres</string>
+    <string name="auto_favorite_add">Add to favorites</string>
+    <string name="auto_favorite_remove">Remove from favorites</string>
 </resources>

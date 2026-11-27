@@ -20,6 +20,7 @@ import kotlinx.coroutines.flow.first
 
 /** Simple manual dependency container shared by activity, view models, service and widget. */
 class AppContainer(context: Context) {
+    val appContext: Context = context.applicationContext
     val appScope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
     val database: AppDatabase = AppDatabase.get(context)
     val settings = SettingsRepository(context)

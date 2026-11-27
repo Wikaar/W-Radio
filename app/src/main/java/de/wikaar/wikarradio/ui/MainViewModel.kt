@@ -14,6 +14,7 @@ import de.wikaar.wikarradio.AppContainer
 import de.wikaar.wikarradio.WikarRadioApp
 import de.wikaar.wikarradio.data.AppSettings
 import de.wikaar.wikarradio.data.FavoriteStation
+import de.wikaar.wikarradio.data.FavoritesBackup
 import de.wikaar.wikarradio.data.PlayerStyle
 import de.wikaar.wikarradio.data.RadioStation
 import de.wikaar.wikarradio.data.ThemeMode
@@ -24,6 +25,8 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+import kotlinx.coroutines.Dispatchers
 
 /** Creates a view model with access to the [AppContainer] and its SavedStateHandle (navigation arguments). */
 @Composable
@@ -79,6 +82,35 @@ class MainViewModel(private val container: AppContainer) : ViewModel() {
     }
 
     fun restoreFavorite(row: FavoriteStation) = viewModelScope.launch { dao.restoreFavorite(row) }
+
+    /** Writes all favorites to [uri]; [onDone] gets the number saved or null on failure. */
+    fun exportFavorites(uri: Uri, onDone: (Int?) -> Unit) = viewModelScope.launch {
+        val list = dao.favorites().map { it.toRadioStation() }
+        val ok = withContext(Dispatchers.IO) {
+            runCatching {
+                container.appContext.contentResolver.openOutputStream(uri, "wt")?.use {
+                    it.write(FavoritesBackup.toJson(list).toByteArray(Charsets.UTF_8))
+                } ?: error("no stream")
+            }.isSuccess
+        }
+        onDone(if (ok) list.size else null)
+    }
+
+    /** Adds stations from a backup file to the end of the favorites; [onDone] gets (added, alreadyThere) or null. */
+    fun importFavorites(uri: Uri, onDone: (Pair<Int, Int>?) -> Unit) = viewModelScope.launch {
+        val stations = withContext(Dispatchers.IO) {
+            runCatching {
+                val text = container.appContext.contentResolver.openInputStream(uri)?.use { it.readBytes().toString(Charsets.UTF_8) }
+                    ?: error("no stream")
+                FavoritesBackup.fromJson(text)
+            }.getOrNull()
+        }
+        if (stations == null) { onDone(null); return@launch }
+        val existing = dao.favorites().map { it.id }.toSet()
+        val fresh = stations.filter { it.id !in existing }
+        fresh.forEach { dao.addFavorite(it) }
+        onDone(fresh.size to stations.size - fresh.size)
+    }
 
     fun setTheme(mode: ThemeMode) = viewModelScope.launch { container.settings.setTheme(mode) }
     fun setPlayerStyle(style: PlayerStyle) = viewModelScope.launch { container.settings.setPlayerStyle(style) }
