@@ -39,6 +39,7 @@
 - ✅ Light / dark / system theme, built-in wallpapers or your own image
 - ✅ Language: system, Русский, Deutsch, English
 - ✅ HTTPS first, HLS support, stream availability check
+- ✅ Now playing track in the player, notification, Android Auto and widget
 
 ## 🖼️ Screenshots
 

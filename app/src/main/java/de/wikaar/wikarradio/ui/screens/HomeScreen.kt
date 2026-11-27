@@ -192,14 +192,20 @@ private fun HeroCard(station: RadioStation, playback: PlaybackUiState, compact: 
     val c = WikarTheme.colors
     val location = stationLocation(station, currentLocale())
     val live = liveLine(station, playback.status)
+    val track = playback.track
     Box(Modifier.fillMaxWidth().padding(horizontal = 20.dp).clip(WikarShapes.hero).background(c.heroBrush)) {
         if (compact) {
             Row(Modifier.padding(20.dp), verticalAlignment = Alignment.CenterVertically) {
                 HeroRings(station, 96)
                 Spacer(Modifier.width(16.dp))
                 Column(Modifier.weight(1f)) {
-                    Text(station.name.uppercase(currentLocale()), color = c.onHero, fontSize = 18.sp, fontWeight = FontWeight.Bold, maxLines = 2, overflow = TextOverflow.Ellipsis)
-                    if (location.isNotBlank()) Text(location, color = c.onHeroSecondary, style = MaterialTheme.typography.bodyMedium, maxLines = 1)
+                    if (track != null) {
+                        Text(track, color = c.onHero, fontSize = 17.sp, fontWeight = FontWeight.Bold, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                        Text(station.name, color = c.onHeroSecondary, style = MaterialTheme.typography.bodyMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    } else {
+                        Text(station.name.uppercase(currentLocale()), color = c.onHero, fontSize = 18.sp, fontWeight = FontWeight.Bold, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                        if (location.isNotBlank()) Text(location, color = c.onHeroSecondary, style = MaterialTheme.typography.bodyMedium, maxLines = 1)
+                    }
                     Spacer(Modifier.height(6.dp))
                     Text(live, color = c.heroLive, style = MaterialTheme.typography.labelSmall)
                 }
@@ -208,11 +214,24 @@ private fun HeroCard(station: RadioStation, playback: PlaybackUiState, compact: 
             Column(Modifier.fillMaxWidth().padding(vertical = 28.dp, horizontal = 20.dp), horizontalAlignment = Alignment.CenterHorizontally) {
                 HeroRings(station, 216)
                 Spacer(Modifier.height(24.dp))
-                Text(
-                    station.name.uppercase(currentLocale()), color = c.onHero, fontSize = 22.sp, fontWeight = FontWeight.Bold,
-                    textAlign = TextAlign.Center, maxLines = 2, overflow = TextOverflow.Ellipsis
-                )
-                if (location.isNotBlank()) {
+                if (track != null) {
+                    // Song first, station underneath.
+                    Text(
+                        track, color = c.onHero, fontSize = 20.sp, fontWeight = FontWeight.Bold,
+                        textAlign = TextAlign.Center, maxLines = 3, overflow = TextOverflow.Ellipsis
+                    )
+                    Spacer(Modifier.height(6.dp))
+                    Text(
+                        station.name, color = c.onHeroSecondary, style = MaterialTheme.typography.bodyLarge.copy(fontSize = 15.sp),
+                        textAlign = TextAlign.Center, maxLines = 1, overflow = TextOverflow.Ellipsis
+                    )
+                } else {
+                    Text(
+                        station.name.uppercase(currentLocale()), color = c.onHero, fontSize = 22.sp, fontWeight = FontWeight.Bold,
+                        textAlign = TextAlign.Center, maxLines = 2, overflow = TextOverflow.Ellipsis
+                    )
+                }
+                if (track == null && location.isNotBlank()) {
                     Spacer(Modifier.height(6.dp))
                     Text(location, color = c.onHeroSecondary, style = MaterialTheme.typography.bodyLarge.copy(fontSize = 14.sp), textAlign = TextAlign.Center)
                 }
@@ -260,8 +279,8 @@ private fun PlayerCard(
                     Text(stringResource(R.string.home_playback), style = MaterialTheme.typography.labelLarge.copy(fontSize = 13.sp), color = c.textSecondary)
                     Spacer(Modifier.height(8.dp))
                     Text(station.name, style = MaterialTheme.typography.titleLarge, color = c.text, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                    val location = stationLocation(station, currentLocale())
-                    if (location.isNotBlank()) Text(location, style = MaterialTheme.typography.bodyMedium, color = c.textSecondary, maxLines = 1)
+                    val second = playback.track ?: stationLocation(station, currentLocale())
+                    if (second.isNotBlank()) Text(second, style = MaterialTheme.typography.bodyMedium, color = c.textSecondary, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 }
                 IconButton(onClick = onDetails) { Icon(Icons.Rounded.Info, stringResource(R.string.action_details), tint = c.textSecondary) }
                 FavoriteButton(isFavorite, onToggleFavorite, size = 28.dp)

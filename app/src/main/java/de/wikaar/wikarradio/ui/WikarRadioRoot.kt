@@ -289,7 +289,7 @@ private fun MiniPlayer(station: RadioStation, playback: PlaybackUiState, onOpen:
                         PlayerStatus.ERROR -> stringResource(R.string.status_error_long)
                         PlayerStatus.LOADING, PlayerStatus.BUFFERING -> stringResource(R.string.status_buffering_long)
                         PlayerStatus.RECONNECTING -> stringResource(R.string.status_reconnecting_long)
-                        else -> stationLocation(station, currentLocale())
+                        else -> playback.track ?: stationLocation(station, currentLocale())
                     },
                     style = MaterialTheme.typography.bodySmall,
                     color = if (playback.status == PlayerStatus.ERROR) c.error else c.textSecondary,

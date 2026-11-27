@@ -76,11 +76,11 @@ class RadioWidgetProvider : AppWidgetProvider() {
             )
             views.setOnClickPendingIntent(R.id.widget_root, openPending)
             views.setOnClickPendingIntent(R.id.widget_play, togglePending)
-            views.setTextViewText(R.id.widget_title, text.getString(R.string.app_name))
-            views.setTextViewText(
-                R.id.widget_subtitle,
-                LastStation.load(context)?.name?.takeIf { it.isNotBlank() } ?: text.getString(R.string.widget_hint)
-            )
+            // Playing a song: track on top, station below. Otherwise app name and last station.
+            val stationName = LastStation.load(context)?.name?.takeIf { it.isNotBlank() }
+            val track = LastStation.track(context)?.takeIf { stationName != null }
+            views.setTextViewText(R.id.widget_title, track ?: text.getString(R.string.app_name))
+            views.setTextViewText(R.id.widget_subtitle, stationName ?: text.getString(R.string.widget_hint))
             views.setContentDescription(R.id.widget_play, text.getString(R.string.action_play_pause))
             return views
         }

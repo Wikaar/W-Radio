@@ -10,6 +10,8 @@ enum class PlayerStatus { IDLE, LOADING, BUFFERING, PLAYING, PAUSED, ERROR, RECO
 
 data class PlaybackUiState(
     val station: RadioStation? = null,
+    /** Song the station reports right now ("Artist – Title"), null if it sends nothing usable. */
+    val track: String? = null,
     val status: PlayerStatus = PlayerStatus.IDLE,
     val errorCode: Int? = null,
     val hasNext: Boolean = false,
