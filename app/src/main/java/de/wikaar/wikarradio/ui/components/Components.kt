@@ -38,9 +38,11 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -66,6 +68,7 @@ import coil.compose.SubcomposeAsyncImage
 import coil.compose.SubcomposeAsyncImageContent
 import de.wikaar.wikarradio.R
 import de.wikaar.wikarradio.data.RadioStation
+import de.wikaar.wikarradio.data.SiteIcon
 import de.wikaar.wikarradio.ui.theme.WikarShapes
 import de.wikaar.wikarradio.ui.theme.WikarTheme
 
@@ -205,9 +208,21 @@ fun SearchField(
 @Composable
 fun StationArt(station: RadioStation?, size: Dp, modifier: Modifier = Modifier) {
     val c = WikarTheme.colors
-    val candidates = remember(station?.id, station?.favicon, station?.homepage) { station?.logoCandidates.orEmpty() }
-    var index by remember(candidates) { mutableIntStateOf(0) }
+    val direct = remember(station?.id, station?.favicon, station?.homepage) { station?.logoCandidates.orEmpty() }
+    // Last resort: the icon the station's website declares in its HTML (looked up once per site).
+    var siteIcon by remember(station?.id) { mutableStateOf<String?>(null) }
+    var siteChecked by remember(station?.id) { mutableStateOf(false) }
+    val icon = siteIcon
+    val candidates = if (icon != null) (direct + icon).distinct() else direct
+    var index by remember(direct) { mutableIntStateOf(0) }
     val url = candidates.getOrNull(index)
+    val homepage = station?.homepage.orEmpty()
+    if (url == null && !siteChecked && homepage.startsWith("http", ignoreCase = true)) {
+        LaunchedEffect(station?.id) {
+            siteIcon = SiteIcon.find(homepage)
+            siteChecked = true
+        }
+    }
     if (url == null) {
         Box(modifier.size(size).clip(CircleShape).background(c.avatar), contentAlignment = Alignment.Center) {
             Icon(Icons.Rounded.MusicNote, null, tint = Color.White, modifier = Modifier.size(size * 0.5f))

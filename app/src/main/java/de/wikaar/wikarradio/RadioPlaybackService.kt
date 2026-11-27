@@ -8,7 +8,11 @@ import androidx.media3.common.util.UnstableApi
 import androidx.media3.common.C
 import androidx.media3.common.ForwardingPlayer
 import androidx.media3.common.MediaItem
+import androidx.media3.common.FlagSet
 import androidx.media3.common.MediaMetadata
+import androidx.media3.common.Metadata
+import androidx.media3.extractor.metadata.icy.IcyInfo
+import androidx.media3.extractor.metadata.id3.TextInformationFrame
 import androidx.media3.common.Player
 import androidx.media3.datasource.DefaultDataSource
 import androidx.media3.datasource.DefaultHttpDataSource
@@ -72,7 +76,8 @@ class RadioPlaybackService : MediaLibraryService() {
             )
             setHandleAudioBecomingNoisy(true)
             addListener(object : Player.Listener {
-                override fun onMediaMetadataChanged(mediaMetadata: MediaMetadata) {
+                override fun onMetadata(metadata: Metadata) {
+                    player.onStreamMetadata(metadata)
                     updateWidgetTrack(player.currentTrack().takeIf { exoPlayer.playWhenReady })
                 }
 
@@ -81,6 +86,7 @@ class RadioPlaybackService : MediaLibraryService() {
                 }
 
                 override fun onMediaItemTransition(mediaItem: MediaItem?, reason: Int) {
+                    player.clearLive()
                     val station = mediaItem?.toRadioStation() ?: return
                     LastStation.save(this@RadioPlaybackService, station)
                     RadioWidgetProvider.updateAll(this@RadioPlaybackService)
@@ -110,12 +116,61 @@ class RadioPlaybackService : MediaLibraryService() {
      * Shows the song a station reports (ICY / ID3) wherever the session is displayed: notification,
      * lock screen, Android Auto, the app itself. Title = track, artist/subtitle = station; without a
      * usable track the station's own metadata is shown unchanged.
+     *
+     * ExoPlayer merges stream metadata into its MediaMetadata but lets the MediaItem's own title (the
+     * station name) win, so the live values are taken from onMetadata and announced here ourselves.
      */
     private class NowPlayingPlayer(player: Player) : ForwardingPlayer(player) {
+        private val listeners = LinkedHashSet<Player.Listener>()
+        private var liveTitle: String? = null
+        private var liveArtist: String? = null
+
+        override fun addListener(listener: Player.Listener) {
+            super.addListener(listener)
+            listeners += listener
+        }
+
+        override fun removeListener(listener: Player.Listener) {
+            super.removeListener(listener)
+            listeners -= listener
+        }
+
+        /** Reads ICY StreamTitle (Shoutcast/Icecast) or ID3 TIT2/TPE1 (HLS). */
+        fun onStreamMetadata(metadata: Metadata) {
+            var found = false
+            var title: String? = null
+            var artist: String? = null
+            for (i in 0 until metadata.length()) {
+                when (val entry = metadata.get(i)) {
+                    is IcyInfo -> if (entry.title != null) { found = true; title = entry.title; artist = null }
+                    is TextInformationFrame -> when (entry.id) {
+                        "TIT2" -> { found = true; title = entry.values.firstOrNull() }
+                        "TPE1" -> { found = true; artist = entry.values.firstOrNull() }
+                    }
+                }
+            }
+            if (found) setLive(title, artist)
+        }
+
+        fun clearLive() = setLive(null, null)
+
+        private fun setLive(title: String?, artist: String?) {
+            if (title == liveTitle && artist == liveArtist) return
+            val before = currentTrack()
+            liveTitle = title
+            liveArtist = artist
+            if (currentTrack() == before) return
+            val md = mediaMetadata
+            val events = Player.Events(FlagSet.Builder().add(Player.EVENT_MEDIA_METADATA_CHANGED).build())
+            listeners.toList().forEach {
+                it.onMediaMetadataChanged(md)
+                it.onEvents(this, events)
+            }
+        }
+
         fun currentTrack(): String? {
             val item = currentMediaItem?.mediaMetadata ?: return null
-            val live = super.getMediaMetadata()
-            return TrackInfo.fromPlayer(live.title, live.artist, item.title?.toString(), item.artist)
+            return TrackInfo.fromPlayer(liveTitle, liveArtist, item.title?.toString(), item.artist)
         }
 
         override fun getMediaMetadata(): MediaMetadata {
