@@ -2,7 +2,7 @@
 
 <img src="docs/images/wikar-radio-logo.png" alt="Wikar Radio" width="160" />
 
-# Wikar Radio
+# W-Radio
 
 **Android Internet Radio Player**
 
