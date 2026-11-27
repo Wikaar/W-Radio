@@ -33,12 +33,28 @@ object AmgRadio {
     /** Logo for an AMG station, or null when it is not one (or amgradio.ru is unreachable). */
     suspend fun logo(station: RadioStation): String? {
         if (!looksLikeAmg(station)) return null
-        return match(station, stations())?.logo?.takeIf { it.startsWith("http", true) }
+        return match(station, stations(LIST_TTL_MS))?.logo?.takeIf { it.startsWith("http", true) }
     }
 
-    private suspend fun stations(): List<Station> = mutex.withLock {
+    /** Fresh entry (current track and cover) for an AMG station; data at most [LIVE_TTL_MS] old. */
+    suspend fun live(station: RadioStation): Station? {
+        if (!looksLikeAmg(station)) return null
+        return match(station, stations(LIVE_TTL_MS))
+    }
+
+    /** True when two "Artist - Title" texts name the same song, ignoring case and punctuation. Pure. */
+    fun sameTrack(a: String?, b: String?): Boolean {
+        val x = norm(a.orEmpty())
+        val y = norm(b.orEmpty())
+        if (x.length < 4 || y.length < 4) return false
+        return x == y || x in y || y in x
+    }
+
+    private const val LIVE_TTL_MS = 10_000L
+
+    private suspend fun stations(maxAgeMs: Long): List<Station> = mutex.withLock {
         val now = System.currentTimeMillis()
-        if (cached.isNotEmpty() && now - cachedAt < LIST_TTL_MS) return cached
+        if (cached.isNotEmpty() && now - cachedAt < maxAgeMs) return cached
         val fresh = withContext(Dispatchers.IO) { runCatching { parse(download()) }.getOrDefault(emptyList()) }
         if (fresh.isNotEmpty()) { cached = fresh; cachedAt = now }
         cached

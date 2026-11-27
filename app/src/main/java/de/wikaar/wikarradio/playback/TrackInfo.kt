@@ -6,6 +6,9 @@ package de.wikaar.wikarradio.playback
  * all of that is dropped so the UI falls back to the station. Pure Kotlin, unit tested.
  */
 object TrackInfo {
+    /** MediaMetadata extra with the current song's cover URL (AMG stations), set by the service. */
+    const val EXTRA_COVER = "de.wikaar.wikarradio.cover"
+
     private val junk = setOf(
         "unknown", "unknown - unknown", "unknown artist", "untitled", "no title", "none", "null", "n/a", "na",
         "live", "on air", "onair", "stream", "radio", "advert", "advertisement", "werbung", "реклама",

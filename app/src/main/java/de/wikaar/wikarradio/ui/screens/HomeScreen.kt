@@ -58,6 +58,7 @@ import androidx.lifecycle.viewModelScope
 import de.wikaar.wikarradio.AppContainer
 import de.wikaar.wikarradio.R
 import de.wikaar.wikarradio.data.PlayerStyle
+import de.wikaar.wikarradio.data.AmgRadio
 import de.wikaar.wikarradio.data.RadioStation
 import de.wikaar.wikarradio.playback.PlaybackUiState
 import de.wikaar.wikarradio.playback.ErrorReason
@@ -69,6 +70,7 @@ import de.wikaar.wikarradio.ui.components.ItemSpacing
 import de.wikaar.wikarradio.ui.components.LocalStationContext
 import de.wikaar.wikarradio.ui.components.ScreenHeader
 import de.wikaar.wikarradio.ui.components.SectionTitle
+import de.wikaar.wikarradio.ui.components.NowPlayingArt
 import de.wikaar.wikarradio.ui.components.StationArt
 import de.wikaar.wikarradio.ui.components.WikarCard
 import de.wikaar.wikarradio.ui.components.currentLocale
@@ -171,12 +173,12 @@ private fun WelcomeHero(onOpenWorld: () -> Unit, onOpenSearch: () -> Unit) {
 
 /** Concentric rings from the design with the station logo (or the Wikar logo) in the middle. */
 @Composable
-private fun HeroRings(station: RadioStation?, size: Int) {
+private fun HeroRings(station: RadioStation?, size: Int, cover: String? = null) {
     val c = WikarTheme.colors
     Box(Modifier.size(size.dp).clip(CircleShape).background(c.heroRingOuter), contentAlignment = Alignment.Center) {
         Box(Modifier.size((size * 0.84f).dp).clip(CircleShape).background(c.heroRingInner), contentAlignment = Alignment.Center) {
-            if (station != null && station.logoCandidates.isNotEmpty()) {
-                StationArt(station, (size * 0.62f).dp)
+            if (station != null && (cover != null || station.logoCandidates.isNotEmpty() || AmgRadio.looksLikeAmg(station))) {
+                NowPlayingArt(station, cover, (size * 0.62f).dp)
             } else {
                 Image(
                     painterResource(R.mipmap.ic_launcher_foreground), null,
@@ -196,7 +198,7 @@ private fun HeroCard(station: RadioStation, playback: PlaybackUiState, compact: 
     Box(Modifier.fillMaxWidth().padding(horizontal = 20.dp).clip(WikarShapes.hero).background(c.heroBrush)) {
         if (compact) {
             Row(Modifier.padding(20.dp), verticalAlignment = Alignment.CenterVertically) {
-                HeroRings(station, 96)
+                HeroRings(station, 96, playback.cover)
                 Spacer(Modifier.width(16.dp))
                 Column(Modifier.weight(1f)) {
                     if (track != null) {
@@ -212,7 +214,7 @@ private fun HeroCard(station: RadioStation, playback: PlaybackUiState, compact: 
             }
         } else {
             Column(Modifier.fillMaxWidth().padding(vertical = 28.dp, horizontal = 20.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-                HeroRings(station, 216)
+                HeroRings(station, 216, playback.cover)
                 Spacer(Modifier.height(24.dp))
                 if (track != null) {
                     // Song first, station underneath.

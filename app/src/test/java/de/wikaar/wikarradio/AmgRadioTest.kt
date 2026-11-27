@@ -45,4 +45,11 @@ class AmgRadioTest {
         assertFalse(AmgRadio.looksLikeAmg(s))
         assertNull(AmgRadio.match(s, list))
     }
+
+    @Test fun `same track ignores case and punctuation`() {
+        assertTrue(AmgRadio.sameTrack("ЗВОНКИЙ / ЕВА ПОЛЬНА - HASTA LA VISTA", "Звонкий, Ева Польна – Hasta La Vista"))
+        assertTrue(AmgRadio.sameTrack("НАТАЛИ - УЛЫБОЧКА", "Натали – Улыбочка (Radio Edit)"))
+        assertFalse(AmgRadio.sameTrack("НАТАЛИ - УЛЫБОЧКА", "Кино – Группа крови"))
+        assertFalse(AmgRadio.sameTrack("", "Кино – Группа крови"))
+    }
 }

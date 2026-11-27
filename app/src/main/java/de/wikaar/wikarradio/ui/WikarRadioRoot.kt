@@ -69,7 +69,7 @@ import de.wikaar.wikarradio.data.RadioStation
 import de.wikaar.wikarradio.playback.PlaybackUiState
 import de.wikaar.wikarradio.playback.PlayerStatus
 import de.wikaar.wikarradio.ui.components.LocalStationContext
-import de.wikaar.wikarradio.ui.components.StationArt
+import de.wikaar.wikarradio.ui.components.NowPlayingArt
 import de.wikaar.wikarradio.ui.components.StationContext
 import de.wikaar.wikarradio.ui.components.currentLocale
 import de.wikaar.wikarradio.ui.components.stationLocation
@@ -280,7 +280,7 @@ private fun MiniPlayer(station: RadioStation, playback: PlaybackUiState, onOpen:
         modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 4.dp)
     ) {
         Row(Modifier.padding(start = 10.dp, end = 8.dp, top = 8.dp, bottom = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-            StationArt(station, 40.dp)
+            NowPlayingArt(station, playback.cover, 40.dp)
             Spacer(Modifier.width(12.dp))
             Column(Modifier.weight(1f)) {
                 Text(station.name, style = MaterialTheme.typography.titleSmall, color = c.text, maxLines = 1, overflow = TextOverflow.Ellipsis)
