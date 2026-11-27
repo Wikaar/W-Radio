@@ -214,9 +214,13 @@ class PlaybackConnection(
             reconnecting = reconnecting,
             everReady = everReady
         )
+        // The service puts the live track into the session title (see RadioPlaybackService.NowPlayingPlayer).
+        val track = TrackInfo.clean(c.mediaMetadata.title, station?.name)
+            ?.takeIf { status != PlayerStatus.ERROR && status != PlayerStatus.IDLE && c.mediaItemCount > 0 }
         _state.update {
             it.copy(
                 station = station,
+                track = track,
                 status = status,
                 errorCode = errorCode,
                 hasNext = c.hasNextMediaItem(),

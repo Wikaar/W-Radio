@@ -122,8 +122,20 @@ object LastStation {
             .putString("tags", s.tags).putString("url", s.streamUrl).putString("favicon", s.favicon)
             .putString("countryCode", s.countryCode).putString("state", s.state)
             .putInt("bitrate", s.bitrate).putString("codec", s.codec).putString("homepage", s.homepage).putBoolean("hls", s.hls)
+            .remove("track")
             .apply()
     }
+
+    /** Current track of the last station for the widget; null clears it. Returns true if it changed. */
+    fun saveTrack(context: Context, track: String?): Boolean {
+        val p = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+        if (p.getString("track", null) == track) return false
+        p.edit().putString("track", track).apply()
+        return true
+    }
+
+    fun track(context: Context): String? =
+        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getString("track", null)
 
     fun load(context: Context): RadioStation? {
         val p = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)

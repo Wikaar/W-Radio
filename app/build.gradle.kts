@@ -4,6 +4,9 @@ plugins {
     id("org.jetbrains.kotlin.plugin.compose")
     id("com.google.devtools.ksp")
 }
+// Release signing key comes from CI secrets (never from the repository).
+val signingKeystore: String? = System.getenv("SIGNING_KEYSTORE_FILE")?.takeIf { it.isNotBlank() }
+
 android {
     namespace = "de.wikaar.wikarradio"
     compileSdk = 35
@@ -11,12 +14,31 @@ android {
         applicationId = "de.wikaar.wikarradio"
         minSdk = 26
         targetSdk = 35
-        versionCode = 9
-        versionName = "1.1.2"
+        versionCode = 11
+        versionName = "1.2.0"
     }
     androidResources {
         @Suppress("UnstableApiUsage")
         generateLocaleConfig = true
+    }
+    signingConfigs {
+        if (signingKeystore != null) {
+            create("wikar") {
+                storeFile = file(signingKeystore)
+                storeType = "pkcs12"
+                storePassword = System.getenv("SIGNING_KEY_PASSWORD")
+                keyAlias = System.getenv("SIGNING_KEY_ALIAS") ?: "wikarradio"
+                keyPassword = System.getenv("SIGNING_KEY_PASSWORD")
+            }
+        }
+    }
+    buildTypes {
+        release {
+            isMinifyEnabled = false
+            // One permanent key → new versions install over old ones. Without the secret
+            // (local builds) the debug key is used, and CI refuses to publish such a release.
+            signingConfig = signingConfigs.findByName("wikar") ?: signingConfigs.getByName("debug")
+        }
     }
     buildFeatures { compose = true; buildConfig = true }
     compileOptions { sourceCompatibility = JavaVersion.VERSION_17; targetCompatibility = JavaVersion.VERSION_17 }

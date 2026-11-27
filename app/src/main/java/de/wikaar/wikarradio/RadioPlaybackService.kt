@@ -6,6 +6,7 @@ import androidx.annotation.OptIn
 import androidx.media3.common.AudioAttributes
 import androidx.media3.common.util.UnstableApi
 import androidx.media3.common.C
+import androidx.media3.common.ForwardingPlayer
 import androidx.media3.common.MediaItem
 import androidx.media3.common.MediaMetadata
 import androidx.media3.common.Player
@@ -27,6 +28,7 @@ import de.wikaar.wikarradio.data.RadioStation
 import de.wikaar.wikarradio.data.StationQuery
 import de.wikaar.wikarradio.data.toMediaItem
 import de.wikaar.wikarradio.data.toRadioStation
+import de.wikaar.wikarradio.playback.TrackInfo
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -61,13 +63,23 @@ class RadioPlaybackService : MediaLibraryService() {
             .setReadTimeoutMs(20_000)
         val mediaSourceFactory = DefaultMediaSourceFactory(this)
             .setDataSourceFactory(DefaultDataSource.Factory(this, httpFactory))
-        val player = ExoPlayer.Builder(this).setMediaSourceFactory(mediaSourceFactory).build().apply {
+        val exoPlayer = ExoPlayer.Builder(this).setMediaSourceFactory(mediaSourceFactory).build()
+        val player = NowPlayingPlayer(exoPlayer)
+        exoPlayer.apply {
             setAudioAttributes(
                 AudioAttributes.Builder().setUsage(C.USAGE_MEDIA).setContentType(C.AUDIO_CONTENT_TYPE_MUSIC).build(),
                 true
             )
             setHandleAudioBecomingNoisy(true)
             addListener(object : Player.Listener {
+                override fun onMediaMetadataChanged(mediaMetadata: MediaMetadata) {
+                    updateWidgetTrack(player.currentTrack().takeIf { exoPlayer.playWhenReady })
+                }
+
+                override fun onPlayWhenReadyChanged(playWhenReady: Boolean, reason: Int) {
+                    updateWidgetTrack(player.currentTrack().takeIf { playWhenReady })
+                }
+
                 override fun onMediaItemTransition(mediaItem: MediaItem?, reason: Int) {
                     val station = mediaItem?.toRadioStation() ?: return
                     LastStation.save(this@RadioPlaybackService, station)
@@ -88,6 +100,35 @@ class RadioPlaybackService : MediaLibraryService() {
         librarySession = MediaLibrarySession.Builder(this, player, LibraryCallback())
             .setSessionActivity(openApp)
             .build()
+    }
+
+    private fun updateWidgetTrack(track: String?) {
+        if (LastStation.saveTrack(this, track)) RadioWidgetProvider.updateAll(this)
+    }
+
+    /**
+     * Shows the song a station reports (ICY / ID3) wherever the session is displayed: notification,
+     * lock screen, Android Auto, the app itself. Title = track, artist/subtitle = station; without a
+     * usable track the station's own metadata is shown unchanged.
+     */
+    private class NowPlayingPlayer(player: Player) : ForwardingPlayer(player) {
+        fun currentTrack(): String? {
+            val item = currentMediaItem?.mediaMetadata ?: return null
+            val live = super.getMediaMetadata()
+            return TrackInfo.fromPlayer(live.title, live.artist, item.title?.toString(), item.artist)
+        }
+
+        override fun getMediaMetadata(): MediaMetadata {
+            val item = currentMediaItem?.mediaMetadata ?: return super.getMediaMetadata()
+            val track = currentTrack() ?: return item
+            val station = item.title
+            return item.buildUpon()
+                .setTitle(track)
+                .setDisplayTitle(track)
+                .setArtist(station)
+                .setSubtitle(station)
+                .build()
+        }
     }
 
     override fun onGetSession(controllerInfo: MediaSession.ControllerInfo): MediaLibrarySession? = librarySession
@@ -278,6 +319,8 @@ class RadioPlaybackService : MediaLibraryService() {
     }
 
     override fun onDestroy() {
+        LastStation.saveTrack(this, null)
+        RadioWidgetProvider.updateAll(this)
         librarySession?.run { player.release(); release() }
         librarySession = null
         libraryExecutor.shutdown()
