@@ -40,6 +40,8 @@
 - ✅ Language: system, Русский, Deutsch, English
 - ✅ HTTPS first, HLS support, stream availability check
 - ✅ Now playing track in the player, notification, Android Auto and widget
+- ✅ Equalizer with presets
+- ✅ Favorites export and import
 
 ## 🖼️ Screenshots
 

@@ -108,7 +108,7 @@
     <string name="sleep_timer_off">Aus</string>
     <string name="sleep_timer_minutes">%1$d Minuten</string>
     <string name="sleep_timer_until">Bis %1$s</string>
-    <string name="android_auto_info">Verbinde das Handy mit einem Auto mit Android Auto und öffne Wikar Radio unter den Medien-Apps. Dort findest du Favoriten, Zuletzt gehört, Beliebte Sender und Länder sowie Wiedergabe/Pause und vorheriger/nächster Sender. Den Bildschirm im Auto zeichnet Android Auto selbst, daher sieht er wie bei anderen Medien-Apps aus.</string>
+    <string name="android_auto_info">Verbinde das Handy mit einem Auto mit Android Auto und öffne Wikar Radio unter den Medien-Apps. Dort gibt es Favoriten, Zuletzt gehört, Beliebt, Genres und Länder (dein Land zuerst), Pause, Senderwechsel und ein Herz, um den Sender zu den Favoriten hinzuzufügen. Den Bildschirm im Auto zeichnet Android Auto selbst, daher sieht er wie bei anderen Medien-Apps aus.</string>
     <string name="wallpapers_title">Hintergrund</string>
     <string name="wallpapers_subtitle">Wähle den App-Hintergrund</string>
     <string name="wallpapers_builtin">Integrierte Hintergründe</string>
@@ -167,4 +167,29 @@
         <item quantity="one">%d Land</item>
         <item quantity="other">%d Länder</item>
     </plurals>
+    <string name="settings_section_favorites">Favoriten</string>
+    <string name="favorites_export">Favoriten exportieren</string>
+    <string name="favorites_export_value">In Datei speichern</string>
+    <string name="favorites_import">Favoriten importieren</string>
+    <string name="favorites_import_value">Aus Datei hinzufügen</string>
+    <string name="favorites_export_done">Gespeicherte Sender: %1$d</string>
+    <string name="favorites_import_done">Hinzugefügt: %1$d, schon vorhanden: %2$d</string>
+    <string name="favorites_backup_error">Die Datei konnte nicht gelesen oder geschrieben werden</string>
+    <string name="settings_equalizer">Equalizer</string>
+    <string name="eq_off">Aus</string>
+    <string name="eq_enabled">Equalizer aktivieren</string>
+    <string name="eq_presets">Voreinstellungen</string>
+    <string name="eq_bands">Bänder</string>
+    <string name="eq_unsupported">Dieses Gerät hat keinen Equalizer.</string>
+    <string name="eq_preset_flat">Neutral</string>
+    <string name="eq_preset_bass">Bass</string>
+    <string name="eq_preset_rock">Rock</string>
+    <string name="eq_preset_pop">Pop</string>
+    <string name="eq_preset_voice">Sprache</string>
+    <string name="eq_preset_jazz">Jazz</string>
+    <string name="eq_preset_classical">Klassik</string>
+    <string name="eq_preset_custom">Eigene</string>
+    <string name="auto_genres">Genres</string>
+    <string name="auto_favorite_add">Zu Favoriten</string>
+    <string name="auto_favorite_remove">Aus Favoriten entfernen</string>
 </resources>

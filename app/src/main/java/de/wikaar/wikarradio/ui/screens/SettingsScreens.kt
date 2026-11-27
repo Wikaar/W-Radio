@@ -2,6 +2,7 @@ package de.wikaar.wikarradio.ui.screens
 
 import android.net.Uri
 import android.text.format.DateFormat
+import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
@@ -66,6 +67,8 @@ import de.wikaar.wikarradio.R
 import de.wikaar.wikarradio.SUPPORTED_LANGUAGES
 import de.wikaar.wikarradio.currentLanguageTag
 import de.wikaar.wikarradio.data.AppSettings
+import de.wikaar.wikarradio.data.EqualizerSettings
+import de.wikaar.wikarradio.data.FavoritesBackup
 import de.wikaar.wikarradio.data.PlayerStyle
 import de.wikaar.wikarradio.data.ThemeMode
 import de.wikaar.wikarradio.data.WallpaperRef
@@ -94,11 +97,29 @@ fun SettingsScreen(
     onSleepTimer: (Int?) -> Unit,
     onOpenWallpapers: () -> Unit,
     onOpenAbout: () -> Unit,
+    onOpenEqualizer: () -> Unit,
+    onExportFavorites: (Uri, (Int?) -> Unit) -> Unit,
+    onImportFavorites: (Uri, (Pair<Int, Int>?) -> Unit) -> Unit,
     contentPadding: PaddingValues
 ) {
     var dialog by rememberSaveable { mutableStateOf<SettingsDialog?>(null) }
     val context = LocalContext.current
     val language = currentLanguageTag()
+    val res = context.resources
+    val eqEnabled = remember { EqualizerSettings(context).load() }
+    val exportLauncher = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/json")) { uri ->
+        if (uri != null) onExportFavorites(uri) { count ->
+            val msg = if (count == null) res.getString(R.string.favorites_backup_error) else res.getString(R.string.favorites_export_done, count)
+            Toast.makeText(context, msg, Toast.LENGTH_LONG).show()
+        }
+    }
+    val importLauncher = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+        if (uri != null) onImportFavorites(uri) { result ->
+            val msg = if (result == null) res.getString(R.string.favorites_backup_error)
+            else res.getString(R.string.favorites_import_done, result.first, result.second)
+            Toast.makeText(context, msg, Toast.LENGTH_LONG).show()
+        }
+    }
 
     LazyColumn(contentPadding = contentPadding) {
         item { ScreenHeader(stringResource(R.string.settings_title), stringResource(R.string.settings_subtitle)) }
@@ -124,6 +145,26 @@ fun SettingsScreen(
             val value = sleepTimerEndsAt?.let { stringResource(R.string.sleep_timer_until, DateFormat.getTimeFormat(context).format(Date(it))) }
                 ?: stringResource(R.string.sleep_timer_off)
             SettingsRow(stringResource(R.string.settings_sleep_timer), value, { dialog = SettingsDialog.SLEEP })
+        }
+
+        item {
+            SettingsRow(
+                stringResource(R.string.settings_equalizer),
+                if (eqEnabled.enabled) stringResource(eqEnabled.preset.label) else stringResource(R.string.eq_off),
+                onOpenEqualizer
+            )
+        }
+
+        item { SectionLabel(stringResource(R.string.settings_section_favorites)) }
+        item {
+            SettingsRow(stringResource(R.string.favorites_export), stringResource(R.string.favorites_export_value), {
+                exportLauncher.launch(FavoritesBackup.FILE_NAME)
+            })
+        }
+        item {
+            SettingsRow(stringResource(R.string.favorites_import), stringResource(R.string.favorites_import_value), {
+                importLauncher.launch(arrayOf("application/json", "text/plain", "application/octet-stream", "*/*"))
+            })
         }
 
         item { SectionLabel(stringResource(R.string.settings_section_info)) }

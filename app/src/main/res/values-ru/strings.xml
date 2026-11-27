@@ -108,7 +108,7 @@
     <string name="sleep_timer_off">Выключен</string>
     <string name="sleep_timer_minutes">%1$d минут</string>
     <string name="sleep_timer_until">До %1$s</string>
-    <string name="android_auto_info">Подключите телефон к автомобилю с Android Auto и откройте Wikar Radio среди медиаприложений. Там доступны «Избранное», «Недавно слушали», «Популярные станции» и «Страны», а также пауза и переключение станций. Экран в машине рисует сам Android Auto, поэтому он выглядит как у других медиаприложений.</string>
+    <string name="android_auto_info">Подключите телефон к машине с Android Auto и откройте Wikar Radio среди медиаприложений. Там есть Избранное, Недавние, Популярные, Жанры и Страны (ваша страна первой), пауза, переключение станций и кнопка-сердечко, чтобы добавить станцию в избранное. Экран в машине рисует сам Android Auto, поэтому он похож на другие медиаприложения.</string>
     <string name="wallpapers_title">Обои</string>
     <string name="wallpapers_subtitle">Выберите фон приложения</string>
     <string name="wallpapers_builtin">Встроенные обои</string>
@@ -171,4 +171,29 @@
         <item quantity="many">%d стран</item>
         <item quantity="other">%d страны</item>
     </plurals>
+    <string name="settings_section_favorites">Избранное</string>
+    <string name="favorites_export">Экспорт избранного</string>
+    <string name="favorites_export_value">Сохранить в файл</string>
+    <string name="favorites_import">Импорт избранного</string>
+    <string name="favorites_import_value">Добавить из файла</string>
+    <string name="favorites_export_done">Сохранено станций: %1$d</string>
+    <string name="favorites_import_done">Добавлено: %1$d, уже были: %2$d</string>
+    <string name="favorites_backup_error">Не удалось прочитать или записать файл</string>
+    <string name="settings_equalizer">Эквалайзер</string>
+    <string name="eq_off">Выключен</string>
+    <string name="eq_enabled">Включить эквалайзер</string>
+    <string name="eq_presets">Пресеты</string>
+    <string name="eq_bands">Полосы</string>
+    <string name="eq_unsupported">На этом устройстве нет эквалайзера.</string>
+    <string name="eq_preset_flat">Без изменений</string>
+    <string name="eq_preset_bass">Бас</string>
+    <string name="eq_preset_rock">Рок</string>
+    <string name="eq_preset_pop">Поп</string>
+    <string name="eq_preset_voice">Голос</string>
+    <string name="eq_preset_jazz">Джаз</string>
+    <string name="eq_preset_classical">Классика</string>
+    <string name="eq_preset_custom">Свой</string>
+    <string name="auto_genres">Жанры</string>
+    <string name="auto_favorite_add">В избранное</string>
+    <string name="auto_favorite_remove">Убрать из избранного</string>
 </resources>

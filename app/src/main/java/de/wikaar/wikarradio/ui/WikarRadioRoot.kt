@@ -74,6 +74,7 @@ import de.wikaar.wikarradio.ui.components.StationContext
 import de.wikaar.wikarradio.ui.components.currentLocale
 import de.wikaar.wikarradio.ui.components.stationLocation
 import de.wikaar.wikarradio.ui.screens.AboutScreen
+import de.wikaar.wikarradio.ui.screens.EqualizerScreen
 import de.wikaar.wikarradio.ui.screens.AppBackground
 import de.wikaar.wikarradio.ui.screens.ContinentScreen
 import de.wikaar.wikarradio.ui.screens.CountryScreen
@@ -101,6 +102,7 @@ private object Routes {
     const val SETTINGS = "settings"
     const val WALLPAPERS = "wallpapers"
     const val ABOUT = "about"
+    const val EQUALIZER = "equalizer"
 }
 
 private data class Tab(val route: String, val icon: ImageVector, val label: Int)
@@ -218,6 +220,9 @@ private fun WikarNavHost(
                     onSleepTimer = vm::setSleepTimer,
                     onOpenWallpapers = { nav.navigate(Routes.WALLPAPERS) },
                     onOpenAbout = { nav.navigate(Routes.ABOUT) },
+                    onOpenEqualizer = { nav.navigate(Routes.EQUALIZER) },
+                    onExportFavorites = { uri, done -> vm.exportFavorites(uri, done) },
+                    onImportFavorites = { uri, done -> vm.importFavorites(uri, done) },
                     contentPadding = padding
                 )
             }
@@ -232,6 +237,7 @@ private fun WikarNavHost(
                 )
             }
             composable(Routes.ABOUT) { AboutScreen(onBack = { nav.popBackStack() }, contentPadding = padding) }
+            composable(Routes.EQUALIZER) { EqualizerScreen(onBack = { nav.popBackStack() }, contentPadding = padding) }
         }
     }
 }
