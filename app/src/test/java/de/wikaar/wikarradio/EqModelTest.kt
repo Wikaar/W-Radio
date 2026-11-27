@@ -15,7 +15,7 @@ class EqModelTest {
     @Test fun `levels are clamped to the device range and other band counts work`() {
         val centers = intArrayOf(100_000, 1_000_000, 10_000_000)
         val levels = EqModel.deviceLevels(centers, floatArrayOf(12f, 0f, 5f, 0f, -12f), -1000, 1000)
-        assertArrayEquals(intArrayOf(1000, 0, -1000), levels)
+        assertArrayEquals(intArrayOf(1000, 500, -1000), levels)
     }
 
     @Test fun `gains parse with defaults and limits`() {
