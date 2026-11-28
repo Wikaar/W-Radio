@@ -42,8 +42,8 @@ class MainActivity : AppCompatActivity() {
             val vm = appViewModel { c, _ -> MainViewModel(c) }
             val settings by vm.settings.collectAsStateWithLifecycle()
             var splashDone by rememberSaveable { mutableStateOf(!coldStart) }
-            LaunchedEffect(current != null) {
-                if (current != null) splashDone = true
+            LaunchedEffect(settings != null) {
+                if (settings != null) splashDone = true
             }
             val current = settings
             val dark = current != null && isDarkTheme(current.theme)
