@@ -104,6 +104,7 @@ import de.wikaar.wikarradio.data.RadioStation
 import de.wikaar.wikarradio.playback.PlaybackUiState
 import de.wikaar.wikarradio.playback.PlayerStatus
 import de.wikaar.wikarradio.ui.components.ArtShape
+import de.wikaar.wikarradio.ui.components.AudioVisualizer
 import de.wikaar.wikarradio.ui.components.BottomGlowWaves
 import de.wikaar.wikarradio.ui.components.GlowPlayButton
 import de.wikaar.wikarradio.ui.components.LocalStationContext
@@ -328,16 +329,22 @@ private fun WDrawer(routes: List<String?>, sleepActive: Boolean, onAction: (Draw
         Box(Modifier.fillMaxSize()) {
             BottomGlowWaves(Modifier.align(Alignment.BottomCenter).fillMaxWidth().fillMaxHeight(0.22f))
             Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(vertical = 24.dp)) {
-                Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
+                Column(
+                    Modifier.fillMaxWidth().padding(horizontal = 14.dp)
+                        .clip(RoundedCornerShape(24.dp))
+                        .background(Brush.linearGradient(listOf(Color(0xFF2A170B), Color(0xFF171A20), Color(0xFF0B0D10))))
+                        .border(1.dp, c.glowBrush, RoundedCornerShape(24.dp)).padding(vertical = 20.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally
+                ) {
                     Box(
-                        Modifier.size(104.dp).shadow(16.dp, CircleShape, ambientColor = c.accent, spotColor = c.accent)
+                        Modifier.size(92.dp).shadow(20.dp, CircleShape, ambientColor = c.accent, spotColor = c.accent)
                             .clip(CircleShape).background(Color(0xFF0E0E11)).border(2.dp, c.glowBrush, CircleShape)
                     ) {
                         Image(painterResource(R.drawable.ic_launcher_art), null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
                     }
-                    Spacer(Modifier.height(14.dp))
-                    Text(stringResource(R.string.app_name), color = c.text, fontSize = 26.sp, fontWeight = FontWeight.Bold)
-                    Text(stringResource(R.string.drawer_subtitle), color = c.textSecondary, style = MaterialTheme.typography.bodyLarge)
+                    Spacer(Modifier.height(12.dp))
+                    Text(stringResource(R.string.app_name), color = c.text, fontSize = 25.sp, fontWeight = FontWeight.Bold)
+                    Text(stringResource(R.string.drawer_subtitle), color = c.textSecondary, style = MaterialTheme.typography.bodyMedium)
                 }
                 Spacer(Modifier.height(24.dp))
                 val current = routes.firstOrNull()
@@ -496,6 +503,11 @@ private fun MiniPlayer(station: RadioStation, playback: PlaybackUiState, onOpen:
                     style = MaterialTheme.typography.bodyMedium,
                     color = if (playback.status == PlayerStatus.ERROR) c.error else c.textSecondary,
                     maxLines = 1, overflow = TextOverflow.Ellipsis
+                )
+                AudioVisualizer(
+                    active = playback.status == PlayerStatus.PLAYING,
+                    bars = 24,
+                    modifier = Modifier.fillMaxWidth().height(12.dp)
                 )
             }
             GlowPlayButton(playback.status, onToggle, 46.dp)

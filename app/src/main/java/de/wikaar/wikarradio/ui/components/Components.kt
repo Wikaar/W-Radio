@@ -2,6 +2,7 @@ package de.wikaar.wikarradio.ui.components
 
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -49,6 +50,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
@@ -297,12 +299,17 @@ fun StationRow(
     val c = WikarTheme.colors
     Surface(
         onClick = onClick, shape = WikarShapes.tile, color = c.card,
-        border = BorderStroke(1.dp, if (isCurrent) c.accent.copy(alpha = .8f) else c.divider.copy(alpha = .6f)),
+        border = BorderStroke(1.dp, if (isCurrent) c.amber else c.divider.copy(alpha = .72f)),
         modifier = modifier.fillMaxWidth().padding(horizontal = 16.dp)
+            .then(if (isCurrent) Modifier.shadow(10.dp, WikarShapes.tile, ambientColor = c.accent, spotColor = c.accent) else Modifier)
     ) {
         Row(Modifier.heightIn(min = 72.dp).padding(start = 8.dp, end = 2.dp, top = 6.dp, bottom = 6.dp), verticalAlignment = Alignment.CenterVertically) {
             leading?.invoke()
-            StationArt(station, 56.dp, shape = ArtShape)
+            Box(
+                Modifier.size(60.dp).clip(ArtShape).background(Color(0xFF101216))
+                    .border(1.dp, WikarTheme.colors.glowBrush, ArtShape),
+                contentAlignment = Alignment.Center
+            ) { StationArt(station, 54.dp, shape = ArtShape) }
             Spacer(Modifier.width(14.dp))
             Column(Modifier.weight(1f)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
