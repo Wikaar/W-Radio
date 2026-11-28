@@ -71,6 +71,10 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.BlendMode
+import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.graphics.CompositingStrategy
+import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Brush
@@ -111,7 +115,6 @@ import de.wikaar.wikarradio.ui.components.GlowPlayButton
 import de.wikaar.wikarradio.ui.components.LocalStationContext
 import de.wikaar.wikarradio.ui.components.NowPlayingArt
 import de.wikaar.wikarradio.ui.components.StationContext
-import de.wikaar.wikarradio.ui.components.WBrandMark
 import de.wikaar.wikarradio.ui.components.currentLocale
 import de.wikaar.wikarradio.ui.components.stationSubtitle
 import de.wikaar.wikarradio.ui.screens.AboutScreen
@@ -273,7 +276,23 @@ private fun TopBar(onMenu: () -> Unit, onSearch: () -> Unit) {
             IconButton(onClick = onMenu) { Icon(Icons.Rounded.Menu, stringResource(R.string.action_menu), tint = c.text) }
             Box(Modifier.weight(1f), contentAlignment = Alignment.Center) {
                 val appName = stringResource(R.string.app_name)
-                WBrandMark(Modifier.semantics { contentDescription = appName }, fontSize = 36.sp)
+                // App logo (headphones, microphone, W); its dark box fades softly into the bar.
+                Image(
+                    painterResource(R.drawable.w_radio_logo), contentDescription = appName,
+                    contentScale = ContentScale.Fit,
+                    modifier = Modifier.height(52.dp).aspectRatio(720f / 572f)
+                        .graphicsLayer { compositingStrategy = CompositingStrategy.Offscreen }
+                        .drawWithContent {
+                            drawContent()
+                            drawRect(
+                                Brush.radialGradient(
+                                    0.62f to Color.Black, 1f to Color.Transparent,
+                                    center = center, radius = size.maxDimension * 0.6f
+                                ),
+                                blendMode = BlendMode.DstIn
+                            )
+                        }
+                )
             }
             IconButton(onClick = onSearch) { Icon(Icons.Rounded.Search, stringResource(R.string.nav_search), tint = c.text) }
         }
