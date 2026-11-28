@@ -58,15 +58,24 @@ class EqualizerSettings(context: Context) {
 
     fun load(): EqState {
         val preset = runCatching { EqModel.Preset.valueOf(prefs.getString("preset", null) ?: "FLAT") }.getOrDefault(EqModel.Preset.FLAT)
-        val gains = preset.gains?.copyOf() ?: EqModel.parseGains(prefs.getString("gains", null))
+        val gains = preset.gains?.copyOf() ?: customGains()
         return EqState(prefs.getBoolean("enabled", false), preset, gains)
     }
+
+    /** The user's own band setting survives picking a preset and can be selected again. */
+    fun hasCustom(): Boolean = prefs.contains("custom_gains") || prefs.getString("preset", null) == EqModel.Preset.CUSTOM.name
+
+    private fun customGains(): FloatArray = EqModel.parseGains(prefs.getString("custom_gains", null) ?: prefs.getString("gains", null))
 
     fun setEnabled(enabled: Boolean) = prefs.edit().putBoolean("enabled", enabled).apply()
 
     fun setPreset(preset: EqModel.Preset) {
         val edit = prefs.edit().putString("preset", preset.name)
-        preset.gains?.let { edit.putString("gains", EqModel.formatGains(it)) }
+        // Before switching away from the user's own setting, keep it.
+        if (!prefs.contains("custom_gains") && prefs.getString("preset", null) == EqModel.Preset.CUSTOM.name) {
+            prefs.getString("gains", null)?.let { edit.putString("custom_gains", it) }
+        }
+        edit.putString("gains", EqModel.formatGains(preset.gains ?: customGains()))
         edit.apply()
     }
 
@@ -74,6 +83,7 @@ class EqualizerSettings(context: Context) {
         val gains = load().gains
         if (index !in gains.indices) return
         gains[index] = db.coerceIn(-EqModel.MAX_DB, EqModel.MAX_DB)
-        prefs.edit().putString("preset", EqModel.Preset.CUSTOM.name).putString("gains", EqModel.formatGains(gains)).apply()
+        val text = EqModel.formatGains(gains)
+        prefs.edit().putString("preset", EqModel.Preset.CUSTOM.name).putString("gains", text).putString("custom_gains", text).apply()
     }
 }

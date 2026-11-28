@@ -294,6 +294,9 @@ private fun TabChips(currentRoutes: List<String?>, onSelect: (String) -> Unit) {
     }
 }
 
+/** Deep orange so the white label keeps 4.5:1 contrast; the glow comes from the shadow and amber border. */
+private val SelectedChipBrush = Brush.horizontalGradient(listOf(Color(0xFFB04A00), Color(0xFFC25600)))
+
 /** Pill from the design: glowing orange gradient when selected, graphite with a thin border otherwise. */
 @Composable
 fun GlowChip(text: String, selected: Boolean, onClick: () -> Unit, modifier: Modifier = Modifier, role: Role = Role.Button) {
@@ -308,7 +311,7 @@ fun GlowChip(text: String, selected: Boolean, onClick: () -> Unit, modifier: Mod
     ) {
         Box(
             Modifier
-                .background(if (selected) c.glowBrush else Brush.linearGradient(listOf(c.field, c.field)), shape)
+                .background(if (selected) SelectedChipBrush else Brush.linearGradient(listOf(c.field, c.field)), shape)
                 .border(1.dp, if (selected) Color(0xFFFFB02E) else c.divider, shape)
                 .padding(horizontal = 18.dp, vertical = 9.dp),
             contentAlignment = Alignment.Center
@@ -377,7 +380,7 @@ private fun DrawerItem(action: DrawerAction, selected: Boolean, badge: Boolean, 
             Modifier
                 .then(
                     if (selected) Modifier
-                        .background(Brush.verticalGradient(listOf(Color(0xFFFFC04A), Color(0xFFFF8400), Color(0xFFC44D00))), shape)
+                        .background(Brush.verticalGradient(listOf(Color(0xFFE07000), Color(0xFFB85000), Color(0xFF8A3500))), shape)
                         .border(1.dp, Brush.verticalGradient(listOf(Color(0xFFFFE0A0), Color(0xFFFFB02E), Color(0xFF8D3900))), shape)
                     else Modifier
                 )
@@ -497,7 +500,7 @@ private fun MiniPlayer(station: RadioStation, playback: PlaybackUiState, onOpen:
                     .background(Color(0xFF101216))
                     .border(
                         1.5.dp,
-                        Brush.linearGradient(listOf(Color(0xFFFFB02E), Color(0xFFFF6500), Color(0xFF8A35FF))),
+                        Brush.linearGradient(listOf(Color(0xFFFFB02E), Color(0xFFFF6500), Color(0xFFFFE2A8))),
                         ArtShape
                     ),
                 contentAlignment = Alignment.Center

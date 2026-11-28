@@ -2,6 +2,7 @@ package de.wikaar.wikarradio
 
 import android.content.Context
 import android.content.res.Configuration
+import android.os.Build
 import android.os.LocaleList
 import androidx.appcompat.app.AppCompatDelegate
 import androidx.core.os.LocaleListCompat
@@ -15,10 +16,29 @@ fun currentLanguageTag(): String {
     return if (locales.isEmpty) "" else locales[0]?.language.orEmpty()
 }
 
-fun setAppLanguage(tag: String) {
+private const val LANGUAGE_PREFS = "app-language"
+
+fun setAppLanguage(context: Context, tag: String) {
+    context.applicationContext.getSharedPreferences(LANGUAGE_PREFS, Context.MODE_PRIVATE).edit().putString("tag", tag).apply()
     AppCompatDelegate.setApplicationLocales(
         if (tag.isBlank()) LocaleListCompat.getEmptyLocaleList() else LocaleListCompat.forLanguageTags(tag)
     )
+}
+
+/** Keeps our own copy of the in-app language (read by [restoreAppLanguage]). Call once an AppCompat activity exists. */
+fun rememberAppLanguage(context: Context) {
+    context.applicationContext.getSharedPreferences(LANGUAGE_PREFS, Context.MODE_PRIVATE).edit().putString("tag", currentLanguageTag()).apply()
+}
+
+/**
+ * On Android 8–12 AppCompat loads the saved language only when an activity starts, so a process started
+ * by Android Auto or the widget would use the system language. Re-apply our copy at app start.
+ */
+fun restoreAppLanguage(context: Context) {
+    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) return
+    if (!AppCompatDelegate.getApplicationLocales().isEmpty) return
+    val tag = context.getSharedPreferences(LANGUAGE_PREFS, Context.MODE_PRIVATE).getString("tag", null)
+    if (!tag.isNullOrBlank()) AppCompatDelegate.setApplicationLocales(LocaleListCompat.forLanguageTags(tag))
 }
 
 fun appLocale(context: Context): Locale {

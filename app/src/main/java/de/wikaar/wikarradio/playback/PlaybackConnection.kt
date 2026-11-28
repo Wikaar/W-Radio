@@ -184,8 +184,11 @@ class PlaybackConnection(
         sleepJob = scope.launch {
             delay(minutes * 60_000L)
             wantsPlayback = false
+            reconnectJob?.cancel()
+            reconnecting = false
             controller?.pause()
             _state.update { it.copy(sleepTimerEndsAt = null) }
+            publish()
         }
     }
 

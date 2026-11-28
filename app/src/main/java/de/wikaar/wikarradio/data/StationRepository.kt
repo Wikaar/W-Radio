@@ -21,9 +21,10 @@ class StationRepository(private val api: RadioBrowserApi) {
 
     suspend fun country(code: String): CountryInfo? = countries().firstOrNull { it.code.equals(code, true) }
 
+    /** Regions of a country; a failed request is not cached, so the next visit tries again. */
     suspend fun regions(countryName: String): List<RegionInfo> {
         mutex.withLock { regionCache[countryName] }?.let { return it }
-        val list = runCatching { api.regions(countryName) }.getOrDefault(emptyList())
+        val list = runCatching { api.regions(countryName) }.getOrNull() ?: return emptyList()
         mutex.withLock { regionCache[countryName] = list }
         return list
     }
@@ -35,7 +36,10 @@ class StationRepository(private val api: RadioBrowserApi) {
     suspend fun stations(query: StationQuery, offset: Int, limit: Int = PAGE_SIZE): List<RadioStation> =
         api.stations(query, offset, limit)
 
-    /** Name and genre search merged, most-listened first. */
+    /** Paged search session: name and genre results each keep their own offset, so no page skips stations. */
+    fun newSearch(text: String) = StationSearch(api, text)
+
+    /** First matches by name and genre (voice search, Android Auto). */
     suspend fun search(text: String, offset: Int, limit: Int = PAGE_SIZE): List<RadioStation> {
         val byName = api.stations(StationQuery(name = text), offset, limit)
         val byTag = runCatching { api.stations(StationQuery(tag = text), offset, limit / 2) }.getOrDefault(emptyList())
@@ -50,5 +54,22 @@ class StationRepository(private val api: RadioBrowserApi) {
     companion object {
         const val PAGE_SIZE = 40
         private const val CACHE_MS = 30 * 60 * 1000L
+    }
+}
+
+/** One search query loaded page by page. Name matches come first; genre matches are a bonus. */
+class StationSearch(private val api: RadioBrowserApi, private val text: String) {
+    private var nameOffset = 0
+    private var tagOffset = 0
+    private var nameDone = false
+    private var tagDone = false
+
+    suspend fun next(limit: Int = StationRepository.PAGE_SIZE): List<RadioStation> {
+        val byName = if (nameDone) emptyList() else api.stations(StationQuery(name = text), nameOffset, limit)
+        if (!nameDone) { nameOffset += byName.size; nameDone = byName.size < limit }
+        val tagLimit = limit / 2
+        val byTag = if (tagDone) emptyList() else runCatching { api.stations(StationQuery(tag = text), tagOffset, tagLimit) }.getOrNull()
+        if (byTag != null && !tagDone) { tagOffset += byTag.size; tagDone = byTag.size < tagLimit }
+        return (byName + byTag.orEmpty()).distinctBy { it.id }
     }
 }

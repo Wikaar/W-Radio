@@ -64,7 +64,7 @@ class StationPager(
                 val page = source(current.items.size)
                 _state.update { s ->
                     val merged = (s.items + page).distinctBy { it.id }
-                    s.copy(items = merged, loading = false, endReached = page.size < pageSize / 2 || merged.size == s.items.size)
+                    s.copy(items = merged, loading = false, endReached = page.isEmpty() || merged.size == s.items.size)
                 }
             } catch (e: CancellationException) {
                 throw e

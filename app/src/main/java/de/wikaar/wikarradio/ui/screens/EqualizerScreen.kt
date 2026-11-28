@@ -85,11 +85,11 @@ fun EqualizerScreen(onBack: () -> Unit, contentPadding: PaddingValues) {
                 Modifier.fillMaxWidth().padding(horizontal = 20.dp),
                 horizontalArrangement = Arrangement.spacedBy(8.dp)
             ) {
-                EqModel.Preset.entries.filter { it != EqModel.Preset.CUSTOM || state.preset == EqModel.Preset.CUSTOM }.forEach { preset ->
+                EqModel.Preset.entries.filter { it != EqModel.Preset.CUSTOM || state.preset == EqModel.Preset.CUSTOM || store.hasCustom() }.forEach { preset ->
                     FilterChip(
                         selected = state.preset == preset,
                         onClick = {
-                            if (preset != EqModel.Preset.CUSTOM) store.setPreset(preset)
+                            store.setPreset(preset)
                             if (!state.enabled) store.setEnabled(true)
                             state = store.load()
                         },

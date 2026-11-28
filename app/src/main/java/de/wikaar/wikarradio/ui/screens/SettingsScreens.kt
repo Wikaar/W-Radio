@@ -192,7 +192,7 @@ fun SettingsScreen(
             title = stringResource(R.string.settings_language),
             options = SUPPORTED_LANGUAGES.map { it to languageLabel(it) },
             selected = language,
-            onSelect = { dialog = null; setAppLanguage(it) },
+            onSelect = { dialog = null; setAppLanguage(context, it) },
             onDismiss = { dialog = null }
         )
         SettingsDialog.SLEEP -> SleepTimerDialog(sleepTimerEndsAt, onSleepTimer, onDismiss = { dialog = null })

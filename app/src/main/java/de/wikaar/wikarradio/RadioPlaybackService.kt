@@ -96,6 +96,8 @@ class RadioPlaybackService : MediaLibraryService() {
     // Only touched from libraryExecutor.
     private val knownStations = LinkedHashMap<String, RadioStation>()
     private val folders = HashMap<String, List<RadioStation>>()
+    /** Station folder the car opened most recently: previous/next walk through that list. */
+    private var lastFolder: String? = null
 
     override fun onCreate() {
         super.onCreate()
@@ -337,6 +339,7 @@ class RadioPlaybackService : MediaLibraryService() {
 
     private fun remember(parentId: String, list: List<RadioStation>): List<RadioStation> {
         folders[parentId] = list
+        lastFolder = parentId
         list.forEach { knownStations[it.id] = it }
         while (knownStations.size > 1000) knownStations.remove(knownStations.keys.first())
         return list
@@ -371,6 +374,13 @@ class RadioPlaybackService : MediaLibraryService() {
         }
     }
 
+    /** A country folder by id, also for countries outside the top of the list. */
+    private fun countryFolder(mediaId: String): MediaItem {
+        val code = mediaId.removePrefix(COUNTRY_PREFIX)
+        countryFolders().firstOrNull { it.mediaId == mediaId }?.let { return it }
+        return folder(mediaId, "${Geography.flagEmoji(code)} ${Geography.countryName(code, code, appLocale(this))}")
+    }
+
     private fun findStation(mediaId: String): RadioStation? =
         knownStations[mediaId]
             ?: runBlocking { container.database.stations().favorites() }.firstOrNull { it.id == mediaId }?.toRadioStation()
@@ -380,7 +390,7 @@ class RadioPlaybackService : MediaLibraryService() {
     /** Controllers from other processes (Android Auto) send only mediaId/RequestMetadata, not the URI. */
     private fun resolve(item: MediaItem): MediaItem {
         if (item.localConfiguration != null) return item
-        // Voice search ("play jazz on Wikar Radio") arrives as a query instead of a media id.
+        // Voice search ("play jazz on W Radio") arrives as a query instead of a media id.
         item.requestMetadata.searchQuery?.let { query ->
             val found = runCatching {
                 runBlocking { if (query.isBlank()) container.stations.popular() else container.stations.search(query, 0, 20) }
@@ -489,7 +499,7 @@ class RadioPlaybackService : MediaLibraryService() {
                         ROOT -> folder(ROOT, getString(R.string.app_name))
                         FAVORITES, RECENT, POPULAR, COUNTRIES, GENRES -> rootFolders().first { it.mediaId == mediaId }
                         in genreIds -> genreFolders().first { it.mediaId == mediaId }
-                        else -> findStation(mediaId)?.toMediaItem()
+                        else -> if (mediaId.startsWith(COUNTRY_PREFIX)) countryFolder(mediaId) else findStation(mediaId)?.toMediaItem()
                     }
                     if (item == null) future.set(LibraryResult.ofError(SessionError.ERROR_BAD_VALUE))
                     else future.set(LibraryResult.ofItem(item, null))
@@ -532,7 +542,10 @@ class RadioPlaybackService : MediaLibraryService() {
                 try {
                     val single = mediaItems.singleOrNull()
                     val folder = single?.takeIf { controller.packageName != packageName }
-                        ?.let { item -> folders.values.firstOrNull { list -> list.any { it.id == item.mediaId } } }
+                        ?.let { item ->
+                            val inLast = lastFolder?.let { folders[it] }?.takeIf { list -> list.any { it.id == item.mediaId } }
+                            inLast ?: folders.values.firstOrNull { list -> list.any { it.id == item.mediaId } }
+                        }
                     val result = if (single != null && folder != null && folder.size > 1) {
                         MediaSession.MediaItemsWithStartPosition(
                             folder.map { it.toMediaItem() },
