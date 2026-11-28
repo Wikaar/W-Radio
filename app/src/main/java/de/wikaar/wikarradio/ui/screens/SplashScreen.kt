@@ -46,7 +46,7 @@ fun WSplashScreen(modifier: Modifier = Modifier) {
     Box(
         modifier.fillMaxSize().background(Color(0xFF08090B)).semantics { contentDescription = appName }
     ) {
-        BottomGlowWaves(Modifier.align(Alignment.BottomCenter).fillMaxWidth().fillMaxHeight(0.28f))
+        BottomGlowWaves(Modifier.align(Alignment.BottomCenter).fillMaxWidth().fillMaxHeight(0.36f))
         Column(
             Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding().padding(horizontal = 24.dp),
             horizontalAlignment = Alignment.CenterHorizontally,

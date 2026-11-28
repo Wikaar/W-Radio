@@ -29,6 +29,7 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
@@ -102,61 +103,60 @@ fun AudioVisualizer(active: Boolean, modifier: Modifier = Modifier, bars: Int = 
     }
 }
 
-/** Soft orange light waves along the bottom edge (splash and drawer backgrounds). */
+/**
+ * Light-ribbon wave from the design mockups (splash and drawer backgrounds): a tight bundle of thin hot
+ * strands sweeping up in one S-curve inside a wide soft glow, over an orange bloom.
+ * The glow is layered strokes (no blur), so it looks the same on every Android version.
+ */
 @Composable
 fun BottomGlowWaves(modifier: Modifier = Modifier) {
     Canvas(modifier) {
         val w = size.width
         val h = size.height
-        val waves = listOf(
-            Triple(0.52f, 0.22f, 0.75f),
-            Triple(0.66f, 0.30f, 0.58f),
-            Triple(0.78f, 0.15f, 0.42f)
-        )
+        val hot = Color(0xFFFFE2A8)
+        val mid = Color(0xFFFF8A1A)
+        // Bloom under the ribbon; fades out before the edges so no box shows.
         drawRect(
-            Brush.verticalGradient(
-                listOf(Color.Transparent, Orange.copy(alpha = .12f), Amber.copy(alpha = .20f)),
-                startY = h * 0.28f,
-                endY = h
+            Brush.radialGradient(
+                listOf(Orange.copy(alpha = .32f), Orange.copy(alpha = .10f), Color.Transparent),
+                center = Offset(w * 0.42f, h * 0.72f), radius = h * 0.7f
             )
         )
-        waves.forEachIndexed { index, (y, amp, alpha) ->
-            val curve = Path().apply {
-                moveTo(-w * 0.1f, h * y)
-                cubicTo(w * 0.25f, h * (y - amp), w * 0.55f, h * (y + amp), w * 1.1f, h * (y - amp * 0.6f))
-            }
-            val fill = Path().apply {
-                moveTo(-w * 0.1f, h * y)
-                cubicTo(w * 0.25f, h * (y - amp), w * 0.55f, h * (y + amp), w * 1.1f, h * (y - amp * 0.6f))
-                lineTo(w * 1.1f, h * 1.08f)
-                lineTo(-w * 0.1f, h * 1.08f)
-                close()
-            }
-            val fillTop = (y - amp).coerceAtLeast(0f)
-            drawPath(
-                fill,
-                Brush.verticalGradient(
-                    listOf(
-                        Orange.copy(alpha = .015f * alpha),
-                        Orange.copy(alpha = .10f * alpha),
-                        Amber.copy(alpha = .18f * alpha)
-                    ),
-                    startY = h * fillTop,
-                    endY = h
-                )
+        fun strand(t: Float) = Path().apply {
+            moveTo(-w * 0.12f, h * (0.80f + 0.03f * t))
+            cubicTo(
+                w * 0.26f, h * (1.04f + 0.02f * t),
+                w * 0.50f, h * (0.30f + 0.12f * t),
+                w * 1.12f, h * (0.16f + 0.20f * t)
             )
-            val glow = Brush.horizontalGradient(
-                listOf(Color(0xFFFF6A00).copy(alpha = .12f * alpha), Color(0xFFFFC044).copy(alpha = .12f * alpha), Color(0xFFFF7A00).copy(alpha = .12f * alpha))
-            )
-            val halo = Brush.horizontalGradient(
-                listOf(Color(0xFFFF6A00).copy(alpha = .36f * alpha), Color(0xFFFFC044).copy(alpha = .36f * alpha), Color(0xFFFF7A00).copy(alpha = .36f * alpha))
-            )
-            val edge = Brush.horizontalGradient(
-                listOf(Color(0xFFFF6A00).copy(alpha = alpha), Color(0xFFFFC044).copy(alpha = alpha), Color(0xFFFF7A00).copy(alpha = alpha))
-            )
-            drawPath(curve, glow, style = Stroke(width = 26.dp.toPx()))
-            drawPath(curve, halo, style = Stroke(width = 10.dp.toPx()))
-            drawPath(curve, edge, style = Stroke(width = 2.5.dp.toPx()))
+        }
+        // Warm liquid light under the ribbon.
+        val under = strand(1f).apply {
+            lineTo(w * 1.12f, h * 1.05f)
+            lineTo(-w * 0.12f, h * 1.05f)
+            close()
+        }
+        drawPath(under, Brush.verticalGradient(listOf(Orange.copy(alpha = .02f), Orange.copy(alpha = .18f), Amber.copy(alpha = .26f)), startY = 0f, endY = h))
+        // Bright across the middle of the screen, fading into both edges.
+        fun along(color: Color, alpha: Float) = Brush.horizontalGradient(
+            0f to Color.Transparent,
+            0.18f to color.copy(alpha = alpha * 0.7f),
+            0.42f to color.copy(alpha = alpha),
+            0.75f to color.copy(alpha = alpha * 0.8f),
+            1f to color.copy(alpha = alpha * 0.15f),
+            startX = 0f, endX = w
+        )
+        val core = strand(0.4f)
+        drawPath(core, along(Orange, .10f), style = Stroke(width = 40.dp.toPx(), cap = StrokeCap.Round))
+        drawPath(core, along(mid, .16f), style = Stroke(width = 18.dp.toPx(), cap = StrokeCap.Round))
+        val strands = 7
+        for (i in 0 until strands) {
+            val t = i / (strands - 1f)
+            val a = (1f - kotlin.math.abs(t - 0.4f) * 1.3f).coerceIn(0.3f, 1f)
+            val path = strand(t)
+            drawPath(path, along(mid, .18f * a), style = Stroke(width = 6.dp.toPx(), cap = StrokeCap.Round))
+            drawPath(path, along(Amber, .50f * a), style = Stroke(width = 2.2.dp.toPx(), cap = StrokeCap.Round))
+            drawPath(path, along(hot, .95f * a), style = Stroke(width = 1.dp.toPx(), cap = StrokeCap.Round))
         }
     }
 }
