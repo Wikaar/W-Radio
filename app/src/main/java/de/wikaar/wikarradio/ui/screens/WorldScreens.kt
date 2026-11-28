@@ -16,6 +16,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Radio
 import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material.icons.rounded.SearchOff
+import androidx.compose.material.icons.rounded.Tune
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -257,49 +258,89 @@ fun CountryScreen(onBack: () -> Unit, contentPadding: PaddingValues) {
     val sort by vm.sort.collectAsStateWithLifecycle()
     val paged by vm.pager.state.collectAsStateWithLifecycle()
     var filter by rememberSaveable { mutableStateOf("") }
+    var showSearch by rememberSaveable { mutableStateOf(false) }
+    var showFilters by rememberSaveable { mutableStateOf(false) }
     val locale = currentLocale()
     val listState = rememberLazyListState()
     val continent = Geography.continentOf(vm.code, country?.name.orEmpty())
     val name = Geography.countryName(vm.code, country?.name ?: vm.code, locale)
+    val colors = WikarTheme.colors
+    val activeFilters = selectedRegion != null || selectedGenre != null
     LoadMoreEffect(listState, paged, vm.pager::loadMore)
+
+    val subtitle = buildList {
+        add("${stringResource(continent.label)}  /  $name")
+        selectedRegion?.let(::add)
+        selectedGenre?.let { add(stringResource(it.label)) }
+    }.joinToString("  ·  ")
 
     LazyColumn(state = listState, contentPadding = contentPadding, verticalArrangement = ItemSpacing) {
         item {
             ScreenHeader(
-                title = "${Geography.flagEmoji(vm.code)}  $name",
-                subtitle = "${stringResource(continent.label)}  /  $name" + (selectedRegion?.let { "  /  $it" } ?: "") +
-                    (selectedGenre?.let { "  ·  " + stringResource(it.label) } ?: ""),
+                title = stringResource(R.string.country_stations_title),
+                subtitle = subtitle,
                 onBack = onBack
-            )
+            ) {
+                IconButton(
+                    onClick = { showSearch = if (showSearch && filter.isBlank()) false else true }
+                ) {
+                    Icon(
+                        Icons.Rounded.Search, stringResource(R.string.nav_search),
+                        tint = if (showSearch || filter.isNotBlank()) colors.accent else colors.text
+                    )
+                }
+                IconButton(onClick = { showFilters = !showFilters }) {
+                    Icon(
+                        Icons.Rounded.Tune, stringResource(R.string.country_filters),
+                        tint = if (showFilters || activeFilters) colors.accent else colors.text
+                    )
+                }
+            }
         }
-        item { SearchField(filter, { filter = it; vm.setQuery(it) }, stringResource(R.string.country_search_hint)) }
-        if (regions.isNotEmpty()) {
-            item { SectionTitle(stringResource(R.string.country_regions)) }
+        if (showSearch) {
             item {
-                LazyRow(contentPadding = PaddingValues(horizontal = 20.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                    items(regions, key = { it.name }) { region ->
-                        RegionTile(region, selected = region.name == selectedRegion) { vm.selectRegion(region.name) }
-                    }
-                }
+                SearchField(
+                    value = filter,
+                    onValueChange = { filter = it; vm.setQuery(it) },
+                    hint = stringResource(R.string.country_search_hint)
+                )
             }
-        }
-        item { SectionTitle(stringResource(R.string.country_genre)) }
-        item {
-            LazyRow(contentPadding = PaddingValues(horizontal = 20.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                item(key = "all") { WikarChip(stringResource(R.string.genre_all), selected = selectedGenre == null, onClick = { vm.selectGenre(null) }) }
-                items(Genre.entries, key = { it.tag }) { g ->
-                    WikarChip(stringResource(g.label), selected = g == selectedGenre, onClick = { vm.selectGenre(g) })
-                }
-            }
-        }
-        item {
-            val filtered = selectedRegion != null || selectedGenre != null || filter.isNotBlank()
-            SectionTitle(stringResource(if (filtered) R.string.country_stations_filtered else R.string.country_stations))
         }
         item {
             LazyRow(contentPadding = PaddingValues(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 items(StationSort.entries, key = { it.name }) { option ->
                     GlowChip(stringResource(option.label), selected = option == sort, onClick = { vm.selectSort(option) })
+                }
+            }
+        }
+        if (showFilters) {
+            if (regions.isNotEmpty()) {
+                item { SectionTitle(stringResource(R.string.country_regions)) }
+                item {
+                    LazyRow(contentPadding = PaddingValues(horizontal = 20.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                        items(regions, key = { it.name }) { region ->
+                            RegionTile(region, selected = region.name == selectedRegion) { vm.selectRegion(region.name) }
+                        }
+                    }
+                }
+            }
+            item { SectionTitle(stringResource(R.string.country_genre)) }
+            item {
+                LazyRow(contentPadding = PaddingValues(horizontal = 20.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    item(key = "all") {
+                        WikarChip(
+                            stringResource(R.string.genre_all),
+                            selected = selectedGenre == null,
+                            onClick = { vm.selectGenre(null) }
+                        )
+                    }
+                    items(Genre.entries, key = { it.tag }) { genre ->
+                        WikarChip(
+                            stringResource(genre.label),
+                            selected = genre == selectedGenre,
+                            onClick = { vm.selectGenre(genre) }
+                        )
+                    }
                 }
             }
         }
@@ -310,7 +351,9 @@ fun CountryScreen(onBack: () -> Unit, contentPadding: PaddingValues) {
                 MessageState(Icons.Rounded.Radio, stringResource(R.string.empty_results_title), stringResource(R.string.empty_results_text))
             }
             else -> {
-                items(paged.items, key = { it.id }) { s -> ContextStationRow(s, paged.items, showCountry = false) }
+                items(paged.items, key = { it.id }) { station ->
+                    ContextStationRow(station, paged.items, showCountry = false)
+                }
                 if (paged.loading) item { LoadingState() }
                 if (paged.error) item { ErrorState(onRetry = vm.pager::retry) }
             }
