@@ -90,7 +90,7 @@ fun ScreenHeader(
                 }
             } else {
                 Image(
-                    painterResource(R.mipmap.ic_launcher_foreground), contentDescription = null,
+                    painterResource(R.drawable.ic_launcher_foreground), contentDescription = null,
                     modifier = Modifier.size(36.dp).clip(RoundedSquare)
                 )
                 Spacer(Modifier.width(10.dp))
@@ -351,7 +351,7 @@ fun WikarChip(text: String, selected: Boolean = false, onClick: () -> Unit, modi
         modifier = modifier.heightIn(min = 36.dp)
     ) {
         Box(Modifier.padding(horizontal = 16.dp, vertical = 9.dp), contentAlignment = Alignment.Center) {
-            Text(text, style = MaterialTheme.typography.labelLarge.copy(fontSize = 13.sp), color = if (selected) Color.White else c.text, maxLines = 1)
+            Text(text, style = MaterialTheme.typography.labelLarge.copy(fontSize = 13.sp), color = if (selected) c.onAccent else c.text, maxLines = 1)
         }
     }
 }

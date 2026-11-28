@@ -85,7 +85,7 @@
     <string name="recent_empty_text">Здесь появятся станции, которые вы слушали.</string>
     <string name="favorite_removed">«%1$s» удалена из избранного</string>
     <string name="settings_title">Настройки</string>
-    <string name="settings_subtitle">Персонализация Wikar Radio</string>
+    <string name="settings_subtitle">Персонализация W Radio</string>
     <string name="settings_section_appearance">Внешний вид</string>
     <string name="settings_section_app">Приложение</string>
     <string name="settings_section_playback">Воспроизведение</string>
@@ -108,7 +108,7 @@
     <string name="sleep_timer_off">Выключен</string>
     <string name="sleep_timer_minutes">%1$d минут</string>
     <string name="sleep_timer_until">До %1$s</string>
-    <string name="android_auto_info">Подключите телефон к машине с Android Auto и откройте Wikar Radio среди медиаприложений. Там есть Избранное, Недавние, Популярные, Жанры и Страны (ваша страна первой), пауза, переключение станций и кнопка-сердечко, чтобы добавить станцию в избранное. Экран в машине рисует сам Android Auto, поэтому он похож на другие медиаприложения.</string>
+    <string name="android_auto_info">Подключите телефон к машине с Android Auto и откройте W Radio среди медиаприложений. Там есть Избранное, Недавние, Популярные, Жанры и Страны (ваша страна первой), пауза, переключение станций и кнопка-сердечко, чтобы добавить станцию в избранное. Экран в машине рисует сам Android Auto, поэтому он похож на другие медиаприложения.</string>
     <string name="wallpapers_title">Обои</string>
     <string name="wallpapers_subtitle">Выберите фон приложения</string>
     <string name="wallpapers_builtin">Встроенные обои</string>

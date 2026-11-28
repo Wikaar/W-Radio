@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name" translatable="false">Wikar Radio</string>
+    <string name="app_name" translatable="false">W Radio</string>
     <string name="nav_home">Home</string>
     <string name="nav_world">World</string>
     <string name="nav_favorites">Favorites</string>
@@ -86,7 +86,7 @@
     <string name="recent_empty_text">Stations you listen to will appear here.</string>
     <string name="favorite_removed">“%1$s” removed from favorites</string>
     <string name="settings_title">Settings</string>
-    <string name="settings_subtitle">Make Wikar Radio yours</string>
+    <string name="settings_subtitle">Make W Radio yours</string>
     <string name="settings_section_appearance">Appearance</string>
     <string name="settings_section_app">App</string>
     <string name="settings_section_playback">Playback</string>
@@ -109,7 +109,7 @@
     <string name="sleep_timer_off">Off</string>
     <string name="sleep_timer_minutes">%1$d minutes</string>
     <string name="sleep_timer_until">Until %1$s</string>
-    <string name="android_auto_info">Connect your phone to a car with Android Auto and open Wikar Radio among the media apps. You get Favorites, Recently played, Popular, Genres and Countries (your country first), play/pause, previous/next and a heart button to add the current station to favorites. The car screen is drawn by Android Auto itself, so it looks like other media apps.</string>
+    <string name="android_auto_info">Connect your phone to a car with Android Auto and open W Radio among the media apps. You get Favorites, Recently played, Popular, Genres and Countries (your country first), play/pause, previous/next and a heart button to add the current station to favorites. The car screen is drawn by Android Auto itself, so it looks like other media apps.</string>
     <string name="wallpapers_title">Wallpaper</string>
     <string name="wallpapers_subtitle">Choose the app background</string>
     <string name="wallpapers_builtin">Built-in wallpapers</string>

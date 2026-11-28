@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="docs/images/wikar-radio-logo.png" alt="Wikar Radio" width="160" />
+<img src="docs/images/w-radio-logo.png" alt="W Radio" width="160" />
 
 # W-Radio
 
@@ -24,7 +24,7 @@
 
 ## 📡 About
 
-**Wikar Radio** is an Android internet radio player. It is simple, fast and capable, built around easy search, reliable background playback and plenty of ways to personalize the look.
+**W Radio** is an Android internet radio player. It is simple, fast and capable, built around easy search, reliable background playback and plenty of ways to personalize the look.
 
 ## ⚙️ Features
 

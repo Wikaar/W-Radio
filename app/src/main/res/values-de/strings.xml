@@ -85,7 +85,7 @@
     <string name="recent_empty_text">Hier erscheinen Sender, die du gehört hast.</string>
     <string name="favorite_removed">„%1$s“ aus Favoriten entfernt</string>
     <string name="settings_title">Einstellungen</string>
-    <string name="settings_subtitle">Wikar Radio anpassen</string>
+    <string name="settings_subtitle">W Radio anpassen</string>
     <string name="settings_section_appearance">Darstellung</string>
     <string name="settings_section_app">App</string>
     <string name="settings_section_playback">Wiedergabe</string>
@@ -108,7 +108,7 @@
     <string name="sleep_timer_off">Aus</string>
     <string name="sleep_timer_minutes">%1$d Minuten</string>
     <string name="sleep_timer_until">Bis %1$s</string>
-    <string name="android_auto_info">Verbinde das Handy mit einem Auto mit Android Auto und öffne Wikar Radio unter den Medien-Apps. Dort gibt es Favoriten, Zuletzt gehört, Beliebt, Genres und Länder (dein Land zuerst), Pause, Senderwechsel und ein Herz, um den Sender zu den Favoriten hinzuzufügen. Den Bildschirm im Auto zeichnet Android Auto selbst, daher sieht er wie bei anderen Medien-Apps aus.</string>
+    <string name="android_auto_info">Verbinde das Handy mit einem Auto mit Android Auto und öffne W Radio unter den Medien-Apps. Dort gibt es Favoriten, Zuletzt gehört, Beliebt, Genres und Länder (dein Land zuerst), Pause, Senderwechsel und ein Herz, um den Sender zu den Favoriten hinzuzufügen. Den Bildschirm im Auto zeichnet Android Auto selbst, daher sieht er wie bei anderen Medien-Apps aus.</string>
     <string name="wallpapers_title">Hintergrund</string>
     <string name="wallpapers_subtitle">Wähle den App-Hintergrund</string>
     <string name="wallpapers_builtin">Integrierte Hintergründe</string>
