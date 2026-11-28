@@ -53,6 +53,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.SolidColor
@@ -193,7 +194,7 @@ fun SearchField(
     onSearch: () -> Unit = {}
 ) {
     val c = WikarTheme.colors
-    Surface(shape = WikarShapes.field, color = c.field, modifier = modifier.fillMaxWidth().padding(horizontal = 20.dp).height(56.dp)) {
+    Surface(shape = WikarShapes.field, color = c.field, modifier = modifier.fillMaxWidth().padding(horizontal = 16.dp).height(54.dp).border(1.dp, c.divider, WikarShapes.field)) {
         Row(Modifier.padding(start = 18.dp, end = 6.dp), verticalAlignment = Alignment.CenterVertically) {
             Icon(Icons.Rounded.Search, null, tint = c.textSecondary)
             Spacer(Modifier.width(10.dp))
@@ -351,15 +352,34 @@ fun FavoriteButton(isFavorite: Boolean, onToggle: () -> Unit, size: Dp = 24.dp) 
 @Composable
 fun NavigationRow(leading: String, title: String, subtitle: String?, onClick: () -> Unit, modifier: Modifier = Modifier) {
     val c = WikarTheme.colors
-    WikarCard(onClick = onClick, modifier = modifier.fillMaxWidth().padding(horizontal = 20.dp)) {
-        Row(Modifier.heightIn(min = 72.dp).padding(horizontal = 20.dp), verticalAlignment = Alignment.CenterVertically) {
-            Text(leading, fontSize = 27.sp)
-            Spacer(Modifier.width(16.dp))
-            Column(Modifier.weight(1f).padding(vertical = 12.dp)) {
-                Text(title, style = MaterialTheme.typography.titleMedium, color = c.text, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                if (!subtitle.isNullOrBlank()) Text(subtitle, style = MaterialTheme.typography.bodySmall, color = c.textSecondary)
+    val shape = WikarShapes.tile
+    Surface(
+        onClick = onClick, shape = shape, color = c.card,
+        border = BorderStroke(1.dp, c.divider.copy(alpha = .8f)),
+        modifier = modifier.fillMaxWidth().padding(horizontal = 16.dp)
+            .shadow(5.dp, shape, ambientColor = c.accent.copy(alpha = .22f), spotColor = c.accent.copy(alpha = .12f))
+    ) {
+        Row(
+            Modifier.heightIn(min = 68.dp).padding(horizontal = 16.dp, vertical = 7.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Box(
+                Modifier.size(48.dp).clip(ArtShape)
+                    .background(Brush.linearGradient(listOf(Color(0xFF20232A), Color(0xFF111318))))
+                    .border(1.dp, c.glowBrush, ArtShape),
+                contentAlignment = Alignment.Center
+            ) { Text(leading, fontSize = 25.sp) }
+            Spacer(Modifier.width(13.dp))
+            Column(Modifier.weight(1f)) {
+                Text(title, style = MaterialTheme.typography.titleMedium, color = c.text,
+                    maxLines = 1, overflow = TextOverflow.Ellipsis)
+                if (!subtitle.isNullOrBlank()) {
+                    Spacer(Modifier.height(2.dp))
+                    Text(subtitle, style = MaterialTheme.typography.bodySmall, color = c.textSecondary,
+                        maxLines = 1, overflow = TextOverflow.Ellipsis)
+                }
             }
-            Icon(Icons.AutoMirrored.Rounded.KeyboardArrowRight, null, tint = c.textSecondary)
+            Icon(Icons.AutoMirrored.Rounded.KeyboardArrowRight, null, tint = c.accent)
         }
     }
 }
@@ -367,13 +387,23 @@ fun NavigationRow(leading: String, title: String, subtitle: String?, onClick: ()
 @Composable
 fun WikarChip(text: String, selected: Boolean = false, onClick: () -> Unit, modifier: Modifier = Modifier) {
     val c = WikarTheme.colors
+    val shape = WikarShapes.pill
     Surface(
-        onClick = onClick, shape = WikarShapes.pill,
-        color = if (selected) c.accent else c.field,
-        modifier = modifier.heightIn(min = 36.dp)
+        onClick = onClick, shape = shape, color = Color.Transparent,
+        modifier = modifier.heightIn(min = 38.dp)
+            .then(if (selected) Modifier.shadow(9.dp, shape, ambientColor = c.accent, spotColor = c.accent) else Modifier)
     ) {
-        Box(Modifier.padding(horizontal = 16.dp, vertical = 9.dp), contentAlignment = Alignment.Center) {
-            Text(text, style = MaterialTheme.typography.labelLarge.copy(fontSize = 13.sp), color = if (selected) c.onAccent else c.text, maxLines = 1)
+        Box(
+            Modifier.background(
+                if (selected) Brush.horizontalGradient(listOf(Color(0xFFFF9A16), Color(0xFFFF6500), Color(0xFFB94700)))
+                else Brush.linearGradient(listOf(c.field, c.card)),
+                shape
+            ).border(1.dp, if (selected) Color(0xFFFFC46B) else c.divider, shape)
+                .padding(horizontal = 16.dp, vertical = 9.dp),
+            contentAlignment = Alignment.Center
+        ) {
+            Text(text, style = MaterialTheme.typography.labelLarge.copy(fontSize = 13.sp),
+                color = if (selected) Color.White else c.text, maxLines = 1)
         }
     }
 }
@@ -449,8 +479,8 @@ fun SettingsRow(
     trailing: (@Composable () -> Unit)? = null
 ) {
     val c = WikarTheme.colors
-    WikarCard(onClick = onClick, modifier = modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 3.dp)) {
-        Row(Modifier.heightIn(min = 54.dp).padding(horizontal = 18.dp), verticalAlignment = Alignment.CenterVertically) {
+    WikarCard(onClick = onClick, modifier = modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 3.dp)) {
+        Row(Modifier.heightIn(min = 56.dp).padding(horizontal = 16.dp), verticalAlignment = Alignment.CenterVertically) {
             Text(title, style = MaterialTheme.typography.labelLarge, color = c.text, modifier = Modifier.weight(1f).padding(vertical = 14.dp))
             if (trailing != null) trailing() else {
                 if (value != null) Text(value, style = MaterialTheme.typography.bodySmall, color = c.textSecondary, maxLines = 1)
