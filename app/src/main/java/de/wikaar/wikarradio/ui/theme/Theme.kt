@@ -19,7 +19,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import de.wikaar.wikarradio.data.ThemeMode
 
-/** Palette taken from the design package (design/screens, SVG mock-ups). */
+/** W Radio palette — "Premium Black & Orange" from the W Radio design package (DESIGN_SPEC.md). */
 @Immutable
 data class WikarColors(
     val isDark: Boolean,
@@ -31,18 +31,21 @@ data class WikarColors(
     val textSecondary: Color,
     val navInactive: Color,
     val accent: Color,
+    /** Content drawn on top of [accent] (icons/text on orange buttons and selected chips). */
+    val onAccent: Color,
     val avatar: Color,
     val info: Color,
     val onInfo: Color,
-    val heroStart: Color = Color(0xFF123A64),
-    val heroEnd: Color = Color(0xFF176F9C),
-    val heroRingOuter: Color = Color(0xFF0C2947),
-    val heroRingInner: Color = Color(0xFF1C5A83),
-    val onHero: Color = Color.White,
-    val onHeroSecondary: Color = Color(0xFFD3E9F8),
-    val heroLive: Color = Color(0xFFBDE7FF),
-    val heroWaves: Color = Color(0xFF78D6FF),
-    val favorite: Color = Color(0xFFFF6685),
+    // The hero card stays graphite in both themes: silver text, amber "live" line, orange glow.
+    val heroStart: Color = Color(0xFF20242B),
+    val heroEnd: Color = Color(0xFF08090B),
+    val heroRingOuter: Color = Color(0xFF2A1A0B),
+    val heroRingInner: Color = Color(0xFF171A20),
+    val onHero: Color = Color(0xFFF5F6F7),
+    val onHeroSecondary: Color = Color(0xFFD8DDE5),
+    val heroLive: Color = Color(0xFFFFB02E),
+    val heroWaves: Color = Color(0xFFFF7A00),
+    val favorite: Color,
     val error: Color
 ) {
     val heroBrush: Brush get() = Brush.linearGradient(listOf(heroStart, heroEnd))
@@ -50,33 +53,38 @@ data class WikarColors(
 
 val DarkWikarColors = WikarColors(
     isDark = true,
-    background = Color(0xFF0B1420),
-    card = Color(0xFF14283C),
-    field = Color(0xFF1B3047),
-    navBar = Color(0xFF122235),
-    text = Color(0xFFF2F7FC),
-    textSecondary = Color(0xFF9DB0C3),
-    navInactive = Color(0xFF8DA3B8),
-    accent = Color(0xFF4BA5FF),
-    avatar = Color(0xFF1F6092),
-    info = Color(0xFF123A64),
-    onInfo = Color(0xFFDDEEFF),
-    error = Color(0xFFFF8A8A)
+    background = Color(0xFF08090B),
+    card = Color(0xFF171A20),
+    field = Color(0xFF20242B),
+    navBar = Color(0xFF0E1013),
+    text = Color(0xFFF5F6F7),
+    textSecondary = Color(0xFFAEB4BE),
+    navInactive = Color(0xFF8E96A3),
+    accent = Color(0xFFFF7A00),
+    onAccent = Color(0xFF08090B),
+    avatar = Color(0xFF20242B),
+    info = Color(0xFF20242B),
+    onInfo = Color(0xFFFFC46B),
+    favorite = Color(0xFFFF7A00),
+    error = Color(0xFFFF8A80)
 )
 
 val LightWikarColors = WikarColors(
     isDark = false,
-    background = Color(0xFFF2F6FB),
+    background = Color(0xFFF5F4F1),
     card = Color(0xFFFFFFFF),
-    field = Color(0xFFE5EDF5),
+    field = Color(0xFFECEAE6),
     navBar = Color(0xFFFFFFFF),
-    text = Color(0xFF15283B),
-    textSecondary = Color(0xFF63778B),
-    navInactive = Color(0xFF8293A4),
-    accent = Color(0xFF2F8FEF),
-    avatar = Color(0xFF1F6092),
-    info = Color(0xFFDCEEFF),
-    onInfo = Color(0xFF1C5A91),
+    text = Color(0xFF121418),
+    textSecondary = Color(0xFF5A616E),
+    navInactive = Color(0xFF6B7280),
+    // Deeper orange so text/icons keep 4.5:1 contrast on light surfaces.
+    accent = Color(0xFFC25600),
+    onAccent = Color.White,
+    avatar = Color(0xFF303640),
+    info = Color(0xFFFFF1E2),
+    onInfo = Color(0xFF8A3D00),
+    favorite = Color(0xFFC25600),
     error = Color(0xFFC62828)
 )
 
@@ -119,7 +127,7 @@ fun WikarRadioTheme(dark: Boolean, content: @Composable () -> Unit) {
     val colors = if (dark) DarkWikarColors else LightWikarColors
     val scheme = if (dark) {
         darkColorScheme(
-            primary = colors.accent, onPrimary = Color.White,
+            primary = colors.accent, onPrimary = colors.onAccent,
             background = colors.background, onBackground = colors.text,
             surface = colors.card, onSurface = colors.text,
             surfaceVariant = colors.field, onSurfaceVariant = colors.textSecondary,
@@ -129,7 +137,7 @@ fun WikarRadioTheme(dark: Boolean, content: @Composable () -> Unit) {
         )
     } else {
         lightColorScheme(
-            primary = colors.accent, onPrimary = Color.White,
+            primary = colors.accent, onPrimary = colors.onAccent,
             background = colors.background, onBackground = colors.text,
             surface = colors.card, onSurface = colors.text,
             surfaceVariant = colors.field, onSurfaceVariant = colors.textSecondary,

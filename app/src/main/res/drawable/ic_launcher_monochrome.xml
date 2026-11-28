@@ -1,10 +1,15 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Themed-icon layer (Android 13+): the W with radio waves as a single-colour shape. -->
+<!-- Themed-icon layer (Android 13+): the W Radio mark as a single-colour shape. -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="108dp" android:height="108dp" android:viewportWidth="108" android:viewportHeight="108">
-    <path android:fillColor="#00000000" android:strokeColor="#FFFFFFFF" android:strokeWidth="3.2" android:strokeLineCap="round"
-        android:pathData="M45,40 Q41,34 45,28 M63,40 Q67,34 63,28 M40,44 Q33,34 40,24 M68,44 Q75,34 68,24" />
-    <path android:fillColor="#FFFFFFFF" android:pathData="M54,30 m-3.4,0 a3.4,3.4 0,1 1,6.8 0 a3.4,3.4 0,1 1,-6.8 0" />
-    <path android:fillColor="#FFFFFFFF"
-        android:pathData="M30,46 L37.5,46 L44,66 L51,50 L57,50 L64,66 L70.5,46 L78,46 L67,78 L60.5,78 L54,62 L47.5,78 L41,78 Z" />
+    <group android:scaleX="0.175" android:scaleY="0.175" android:translateX="9.2" android:translateY="2.9">
+        <path android:pathData="M112,200 Q256,45 400,200 M132,190 Q90,280 132,345 M380,190 Q422,280 380,345"
+            android:strokeColor="#FFFFFFFF" android:strokeWidth="22" android:strokeLineCap="round" />
+        <path android:pathData="M248,125 h16 a58,58 0 0 1 58,58 v119 a58,58 0 0 1 -58,58 h-16 a58,58 0 0 1 -58,-58 v-119 a58,58 0 0 1 58,-58 Z"
+            android:strokeColor="#FFFFFFFF" android:strokeWidth="14" />
+        <path android:pathData="M212,180h88 M212,207h88 M212,234h88 M212,261h88"
+            android:strokeColor="#FFFFFFFF" android:strokeWidth="10" android:strokeLineCap="round" />
+        <path android:fillColor="#FFFFFFFF"
+            android:pathData="M205,400 L227,400 L240,450 L249,400 L263,400 L272,450 L285,400 L307,400 L284,475 L266,475 L256,436 L246,475 L228,475 Z" />
+    </group>
 </vector>

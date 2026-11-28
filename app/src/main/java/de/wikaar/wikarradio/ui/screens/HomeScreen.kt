@@ -161,7 +161,7 @@ private fun WelcomeHero(onOpenWorld: () -> Unit, onOpenSearch: () -> Unit) {
             Spacer(Modifier.height(16.dp))
             Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 FilledIconButton(onClick = onOpenWorld, modifier = Modifier.size(52.dp), colors = IconButtonDefaults.filledIconButtonColors(containerColor = c.accent)) {
-                    Icon(Icons.Rounded.Public, stringResource(R.string.nav_world), tint = Color.White)
+                    Icon(Icons.Rounded.Public, stringResource(R.string.nav_world), tint = c.onAccent)
                 }
                 FilledIconButton(onClick = onOpenSearch, modifier = Modifier.size(52.dp), colors = IconButtonDefaults.filledIconButtonColors(containerColor = Color.White.copy(alpha = .18f))) {
                     Icon(Icons.Rounded.Search, stringResource(R.string.nav_search), tint = Color.White)
@@ -181,7 +181,7 @@ private fun HeroRings(station: RadioStation?, size: Int, cover: String? = null) 
                 NowPlayingArt(station, cover, (size * 0.62f).dp)
             } else {
                 Image(
-                    painterResource(R.mipmap.ic_launcher_foreground), null,
+                    painterResource(R.drawable.ic_launcher_foreground), null,
                     modifier = Modifier.size((size * 0.84f).dp).clip(CircleShape)
                 )
             }
@@ -314,9 +314,9 @@ fun PlayPauseButton(status: PlayerStatus, onClick: () -> Unit, sizeDp: Int) {
     ) {
         Box(contentAlignment = Alignment.Center) {
             if (status == PlayerStatus.LOADING || status == PlayerStatus.BUFFERING || status == PlayerStatus.RECONNECTING) {
-                CircularProgressIndicator(color = Color.White.copy(alpha = .55f), strokeWidth = 2.dp, modifier = Modifier.size((sizeDp * 0.82f).dp))
+                CircularProgressIndicator(color = c.onAccent.copy(alpha = .55f), strokeWidth = 2.dp, modifier = Modifier.size((sizeDp * 0.82f).dp))
             }
-            Icon(if (playing) Icons.Rounded.Pause else Icons.Rounded.PlayArrow, null, tint = Color.White, modifier = Modifier.size((sizeDp * 0.5f).dp))
+            Icon(if (playing) Icons.Rounded.Pause else Icons.Rounded.PlayArrow, null, tint = c.onAccent, modifier = Modifier.size((sizeDp * 0.5f).dp))
         }
     }
 }

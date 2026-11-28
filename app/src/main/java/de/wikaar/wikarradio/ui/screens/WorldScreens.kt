@@ -295,11 +295,11 @@ private fun RegionTile(region: RegionInfo, selected: Boolean, onClick: () -> Uni
     val c = WikarTheme.colors
     Surface(onClick = onClick, shape = WikarShapes.card, color = if (selected) c.accent else c.card, modifier = Modifier.width(132.dp).heightIn(min = 66.dp)) {
         Column(Modifier.padding(horizontal = 14.dp, vertical = 12.dp)) {
-            Text(region.name, style = MaterialTheme.typography.labelLarge.copy(fontWeight = androidx.compose.ui.text.font.FontWeight.Bold), color = if (selected) androidx.compose.ui.graphics.Color.White else c.text, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(region.name, style = MaterialTheme.typography.labelLarge.copy(fontWeight = androidx.compose.ui.text.font.FontWeight.Bold), color = if (selected) c.onAccent else c.text, maxLines = 1, overflow = TextOverflow.Ellipsis)
             Text(
                 pluralStringResource(R.plurals.station_count, region.stationCount, region.stationCount),
                 style = MaterialTheme.typography.labelSmall.copy(fontWeight = androidx.compose.ui.text.font.FontWeight.Normal),
-                color = if (selected) androidx.compose.ui.graphics.Color.White.copy(alpha = .85f) else c.textSecondary
+                color = if (selected) c.onAccent.copy(alpha = .85f) else c.textSecondary
             )
         }
     }

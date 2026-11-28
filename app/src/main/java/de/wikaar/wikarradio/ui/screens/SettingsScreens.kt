@@ -366,7 +366,7 @@ private fun WallpaperTile(ref: WallpaperRef, customFile: File, selected: Boolean
                 Box(
                     Modifier.align(Alignment.TopEnd).padding(10.dp).size(24.dp).clip(CircleShape).background(c.accent),
                     contentAlignment = Alignment.Center
-                ) { Icon(Icons.Rounded.Check, stringResource(R.string.cd_selected), tint = Color.White, modifier = Modifier.size(16.dp)) }
+                ) { Icon(Icons.Rounded.Check, stringResource(R.string.cd_selected), tint = c.onAccent, modifier = Modifier.size(16.dp)) }
             }
         }
     }
@@ -428,7 +428,7 @@ fun AboutScreen(onBack: () -> Unit, contentPadding: PaddingValues) {
         item { ScreenHeader(stringResource(R.string.settings_about), onBack = onBack) }
         item {
             Column(Modifier.fillMaxWidth().padding(horizontal = 20.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-                Image(painterResource(R.mipmap.ic_launcher_foreground), null, modifier = Modifier.size(120.dp).clip(WikarShapes.card))
+                Image(painterResource(R.drawable.ic_launcher_foreground), null, modifier = Modifier.size(120.dp).clip(WikarShapes.card))
                 Spacer(Modifier.height(12.dp))
                 Text(stringResource(R.string.app_name), style = MaterialTheme.typography.headlineMedium, color = c.text)
                 Text(stringResource(R.string.about_version, BuildConfig.VERSION_NAME), style = MaterialTheme.typography.bodyMedium, color = c.textSecondary)
