@@ -193,7 +193,7 @@ fun SearchField(
     onSearch: () -> Unit = {}
 ) {
     val c = WikarTheme.colors
-    Surface(shape = WikarShapes.field, color = c.field, modifier = modifier.fillMaxWidth().padding(horizontal = 20.dp).height(56.dp)) {
+    Surface(shape = WikarShapes.field, color = c.field, modifier = modifier.fillMaxWidth().padding(horizontal = 16.dp).height(54.dp).border(1.dp, c.divider, WikarShapes.field)) {
         Row(Modifier.padding(start = 18.dp, end = 6.dp), verticalAlignment = Alignment.CenterVertically) {
             Icon(Icons.Rounded.Search, null, tint = c.textSecondary)
             Spacer(Modifier.width(10.dp))
@@ -478,8 +478,8 @@ fun SettingsRow(
     trailing: (@Composable () -> Unit)? = null
 ) {
     val c = WikarTheme.colors
-    WikarCard(onClick = onClick, modifier = modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 3.dp)) {
-        Row(Modifier.heightIn(min = 54.dp).padding(horizontal = 18.dp), verticalAlignment = Alignment.CenterVertically) {
+    WikarCard(onClick = onClick, modifier = modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 3.dp)) {
+        Row(Modifier.heightIn(min = 56.dp).padding(horizontal = 16.dp), verticalAlignment = Alignment.CenterVertically) {
             Text(title, style = MaterialTheme.typography.labelLarge, color = c.text, modifier = Modifier.weight(1f).padding(vertical = 14.dp))
             if (trailing != null) trailing() else {
                 if (value != null) Text(value, style = MaterialTheme.typography.bodySmall, color = c.textSecondary, maxLines = 1)
