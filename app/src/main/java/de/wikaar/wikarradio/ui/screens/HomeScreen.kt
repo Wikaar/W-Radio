@@ -319,7 +319,7 @@ private fun PlayerHero(
 
 /** Pink → orange → amber frame around the artwork, as on the design's "Rock Radio" card. */
 private val NeonBrush = Brush.linearGradient(
-    listOf(Color(0xFFFFC46B), Color(0xFFFF7A00), Color(0xFFB94700), Color(0xFFFFB02E))
+    listOf(Color(0xFFFF7A00), Color(0xFFFF4F8B), Color(0xFF8A35FF), Color(0xFF268CFF), Color(0xFFFFB02E))
 )
 
 /** Media volume of the device (the same as the hardware buttons), kept in sync with outside changes. */
