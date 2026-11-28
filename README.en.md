@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="docs/images/w-radio-logo.png" alt="W Radio" width="160" />
+<img src="docs/images/w-radio-logo.png" alt="W Radio" width="260" />
 
 # W-Radio
 
