@@ -1,5 +1,10 @@
 package de.wikaar.wikarradio.ui.screens
 
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.draw.shadow
+import androidx.compose.foundation.border
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -197,19 +202,32 @@ fun FavoritesScreen(contentPadding: PaddingValues, initialTab: Int = 0) {
 @Composable
 fun SegmentedTabs(labels: List<String>, selected: Int, onSelect: (Int) -> Unit) {
     val c = WikarTheme.colors
-    Surface(shape = WikarShapes.field, color = c.field, modifier = Modifier.fillMaxWidth().padding(horizontal = 20.dp).height(46.dp)) {
+    val shape = WikarShapes.field
+    Surface(
+        shape = shape, color = c.field,
+        modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp).height(46.dp)
+            .border(1.dp, c.divider, shape)
+    ) {
         Row(Modifier.padding(4.dp), verticalAlignment = Alignment.CenterVertically) {
             labels.forEachIndexed { index, label ->
                 val active = index == selected
+                val tabShape = WikarShapes.field
                 Surface(
-                    onClick = { onSelect(index) },
-                    shape = WikarShapes.field,
-                    color = if (active) c.card else androidx.compose.ui.graphics.Color.Transparent,
-                    shadowElevation = if (active) 1.dp else 0.dp,
+                    onClick = { onSelect(index) }, shape = tabShape, color = androidx.compose.ui.graphics.Color.Transparent,
                     modifier = Modifier.weight(1f).fillMaxWidth().height(38.dp)
+                        .then(if (active) Modifier.shadow(8.dp, tabShape, ambientColor = c.accent, spotColor = c.accent) else Modifier)
                 ) {
-                    Box(contentAlignment = Alignment.Center) {
-                        Text(label, style = MaterialTheme.typography.labelLarge, color = if (active) c.text else c.textSecondary)
+                    Box(
+                        Modifier.background(
+                            if (active) androidx.compose.ui.graphics.Brush.horizontalGradient(
+                                listOf(androidx.compose.ui.graphics.Color(0xFFFF9A16), androidx.compose.ui.graphics.Color(0xFFFF6500), androidx.compose.ui.graphics.Color(0xFFB94700))
+                            ) else androidx.compose.ui.graphics.Brush.linearGradient(listOf(c.field, c.card)),
+                            tabShape
+                        ).border(1.dp, if (active) androidx.compose.ui.graphics.Color(0xFFFFC46B) else c.divider, tabShape),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Text(label, style = MaterialTheme.typography.labelLarge,
+                            color = if (active) androidx.compose.ui.graphics.Color.White else c.textSecondary)
                     }
                 }
             }
