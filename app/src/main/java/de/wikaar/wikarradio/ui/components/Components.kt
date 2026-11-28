@@ -303,14 +303,14 @@ fun StationRow(
         modifier = modifier.fillMaxWidth().padding(horizontal = 16.dp)
             .then(if (isCurrent) Modifier.shadow(10.dp, WikarShapes.tile, ambientColor = c.accent, spotColor = c.accent) else Modifier)
     ) {
-        Row(Modifier.heightIn(min = 72.dp).padding(start = 8.dp, end = 2.dp, top = 6.dp, bottom = 6.dp), verticalAlignment = Alignment.CenterVertically) {
+        Row(Modifier.heightIn(min = 66.dp).padding(start = 8.dp, end = 2.dp, top = 5.dp, bottom = 5.dp), verticalAlignment = Alignment.CenterVertically) {
             leading?.invoke()
             Box(
-                Modifier.size(60.dp).clip(ArtShape).background(Color(0xFF101216))
+                Modifier.size(56.dp).clip(ArtShape).background(Color(0xFF101216))
                     .border(1.dp, WikarTheme.colors.glowBrush, ArtShape),
                 contentAlignment = Alignment.Center
-            ) { StationArt(station, 54.dp, shape = ArtShape) }
-            Spacer(Modifier.width(14.dp))
+            ) { StationArt(station, 50.dp, shape = ArtShape) }
+            Spacer(Modifier.width(11.dp))
             Column(Modifier.weight(1f)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     if (isCurrent) {
