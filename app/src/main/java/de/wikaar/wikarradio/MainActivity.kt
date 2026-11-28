@@ -34,6 +34,7 @@ class MainActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         migrateLegacyLanguage()
         super.onCreate(savedInstanceState)
+        rememberAppLanguage(this)
         enableEdgeToEdge()
         if (savedInstanceState == null) handleIntent(intent)
         // Splash (design screen 01) only on a real cold start, not after rotation or process restore.
@@ -87,7 +88,7 @@ class MainActivity : AppCompatActivity() {
     private fun migrateLegacyLanguage() {
         val legacy = getSharedPreferences("wikar-radio-settings", MODE_PRIVATE)
         val lang = legacy.getString("language", null) ?: return
-        if (currentLanguageTag().isEmpty() && lang in SUPPORTED_LANGUAGES) setAppLanguage(lang)
+        if (currentLanguageTag().isEmpty() && lang in SUPPORTED_LANGUAGES) setAppLanguage(this, lang)
         legacy.edit().remove("language").apply()
     }
 }

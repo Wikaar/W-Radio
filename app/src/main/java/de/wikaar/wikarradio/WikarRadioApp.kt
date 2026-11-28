@@ -34,6 +34,7 @@ class WikarRadioApp : Application(), ImageLoaderFactory {
 
     override fun onCreate() {
         super.onCreate()
+        restoreAppLanguage(this)
         container = AppContainer(this)
     }
 

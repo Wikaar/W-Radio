@@ -60,8 +60,11 @@ class SearchViewModel(private val container: AppContainer) : ViewModel() {
     private var query = ""
     private var debounceJob: Job? = null
 
+    private var session = container.stations.newSearch("")
+
     val pager = StationPager(viewModelScope, StationRepository.PAGE_SIZE) { offset ->
-        container.stations.search(query, offset)
+        if (offset == 0) session = container.stations.newSearch(query)
+        session.next()
     }
 
     val history: StateFlow<List<String>> = container.settings.settings.map { it.searchHistory }

@@ -30,7 +30,7 @@ class RadioWidgetProvider : AppWidgetProvider() {
             try {
                 val controller = future.get()
                 try {
-                    if (controller.isPlaying) {
+                    if (controller.playWhenReady && controller.mediaItemCount > 0) {
                         controller.pause()
                     } else {
                         // After a restart the player is empty: resume the last played station.

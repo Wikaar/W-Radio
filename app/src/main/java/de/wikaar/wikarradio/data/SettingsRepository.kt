@@ -91,11 +91,17 @@ class SettingsRepository(private val context: Context) {
             val tmp = File(context.filesDir, "wallpaper_custom.tmp")
             context.contentResolver.openInputStream(uri)?.use { input -> tmp.outputStream().use { input.copyTo(it) } }
                 ?: return@runCatching null
-            if (tmp.length() == 0L) return@runCatching null
+            if (tmp.length() == 0L) { tmp.delete(); return@runCatching null }
             customWallpaperFile.delete()
-            tmp.renameTo(customWallpaperFile)
+            if (!tmp.renameTo(customWallpaperFile)) {
+                tmp.copyTo(customWallpaperFile, overwrite = true)
+                tmp.delete()
+            }
             WallpaperRef("custom:${System.currentTimeMillis()}")
-        }.getOrNull()
+        }.getOrElse {
+            File(context.filesDir, "wallpaper_custom.tmp").delete()
+            null
+        }
     }
 
     /** One-time move of settings from version 1.0 (SharedPreferences) into DataStore. */

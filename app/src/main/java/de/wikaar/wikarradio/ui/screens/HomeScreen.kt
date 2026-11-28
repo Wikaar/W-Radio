@@ -233,17 +233,15 @@ private fun PlayerHero(
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
             // Large, centered station artwork is the visual focus of the reference screen.
+            // The frame hugs the square artwork, so the cover fills it edge to edge (centered).
             Box(
-                Modifier.shadow(26.dp, frame, ambientColor = Color(0xFFFF7A00), spotColor = Color(0xFFFFB02E))
+                Modifier.size(artSize + 16.dp)
+                    .shadow(26.dp, frame, ambientColor = Color(0xFFFF7A00), spotColor = Color(0xFFFFB02E))
                     .border(3.dp, NeonBrush, frame)
-                    .padding(5.dp)
+                    .padding(5.dp),
+                contentAlignment = Alignment.Center
             ) {
-                NowPlayingArt(station, playback.cover, artSize, shape = RoundedCornerShape(23.dp))
-                AudioVisualizer(
-                    active = playing, bars = 24,
-                    modifier = Modifier.align(Alignment.BottomCenter).fillMaxWidth()
-                        .padding(horizontal = 14.dp).height(22.dp)
-                )
+                NowPlayingArt(station, playback.cover, artSize + 6.dp, shape = RoundedCornerShape(23.dp))
             }
 
             Spacer(Modifier.height(if (compactViewport) 10.dp else 16.dp))
@@ -327,9 +325,9 @@ private fun PlayerHero(
     }
 }
 
-/** Pink → orange → amber frame around the artwork, as on the design's "Rock Radio" card. */
+/** Glowing orange → amber → hot-white frame around the artwork (Black & Orange palette only). */
 private val NeonBrush = Brush.linearGradient(
-    listOf(Color(0xFFFF7A00), Color(0xFFFF4F8B), Color(0xFF8A35FF), Color(0xFF268CFF), Color(0xFFFFB02E))
+    listOf(Color(0xFFFF7A00), Color(0xFFFFB02E), Color(0xFFFFE2A8), Color(0xFFFFB02E), Color(0xFFFF6A00))
 )
 
 /** Media volume of the device (the same as the hardware buttons), kept in sync with outside changes. */
