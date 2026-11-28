@@ -38,6 +38,8 @@
     <string name="continent_africa">Африка</string>
     <string name="continent_oceania">Океания</string>
     <string name="continent_other">Другое</string>
+    <string name="country_stations_title">Радиостанции</string>
+    <string name="country_filters">Фильтры</string>
     <string name="country_search_hint">Станция или жанр</string>
     <string name="country_genre">Жанр</string>
     <string name="genre_all">Все</string>
