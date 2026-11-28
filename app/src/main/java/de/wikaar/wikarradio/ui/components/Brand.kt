@@ -108,20 +108,49 @@ fun BottomGlowWaves(modifier: Modifier = Modifier) {
     Canvas(modifier) {
         val w = size.width
         val h = size.height
-        drawRect(Brush.verticalGradient(listOf(Color.Transparent, Orange.copy(alpha = .16f)), startY = 0f, endY = h))
         val waves = listOf(
-            Triple(0.55f, 0.20f, 0.9f),
-            Triple(0.68f, 0.32f, 0.6f),
-            Triple(0.80f, 0.12f, 0.4f)
+            Triple(0.52f, 0.22f, 0.75f),
+            Triple(0.66f, 0.30f, 0.58f),
+            Triple(0.78f, 0.15f, 0.42f)
+        )
+        drawRect(
+            Brush.verticalGradient(
+                listOf(Color.Transparent, Orange.copy(alpha = .12f), Amber.copy(alpha = .20f)),
+                startY = h * 0.28f,
+                endY = h
+            )
         )
         waves.forEachIndexed { index, (y, amp, alpha) ->
-            val path = Path().apply {
+            val curve = Path().apply {
                 moveTo(-w * 0.1f, h * y)
                 cubicTo(w * 0.25f, h * (y - amp), w * 0.55f, h * (y + amp), w * 1.1f, h * (y - amp * 0.6f))
             }
-            for ((stroke, a) in listOf(18f to 0.08f, 8f to 0.18f, 2.5f to 1f)) {
-                drawPath(path, (if (index == 0) Amber else Orange).copy(alpha = a * alpha), style = Stroke(width = stroke.dp.toPx()))
+            val fill = Path().apply {
+                moveTo(-w * 0.1f, h * y)
+                cubicTo(w * 0.25f, h * (y - amp), w * 0.55f, h * (y + amp), w * 1.1f, h * (y - amp * 0.6f))
+                lineTo(w * 1.1f, h * 1.08f)
+                lineTo(-w * 0.1f, h * 1.08f)
+                close()
             }
+            val fillTop = (y - amp).coerceAtLeast(0f)
+            drawPath(
+                fill,
+                Brush.verticalGradient(
+                    listOf(
+                        Orange.copy(alpha = .015f * alpha),
+                        Orange.copy(alpha = .10f * alpha),
+                        Amber.copy(alpha = .18f * alpha)
+                    ),
+                    startY = h * fillTop,
+                    endY = h
+                )
+            )
+            val edge = Brush.horizontalGradient(
+                listOf(Color(0xFFFF6A00).copy(alpha = alpha), Color(0xFFFFC044).copy(alpha = alpha), Color(0xFFFF7A00).copy(alpha = alpha))
+            )
+            drawPath(curve, edge.copy(alpha = .10f), style = Stroke(width = 26.dp.toPx()))
+            drawPath(curve, edge.copy(alpha = .30f), style = Stroke(width = 10.dp.toPx()))
+            drawPath(curve, edge, style = Stroke(width = 2.5.dp.toPx()))
         }
     }
 }
