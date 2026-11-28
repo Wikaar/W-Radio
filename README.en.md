@@ -1,8 +1,8 @@
 <div align="center">
 
-<img src="docs/images/w-radio-logo.png" alt="W Radio" width="160" />
+<img src="docs/images/w-radio-logo.png" alt="W Radio" width="260" />
 
-# W-Radio
+# W Radio
 
 **Android Internet Radio Player**
 
@@ -34,7 +34,7 @@
 - ✅ Honest player states, automatic reconnect, previous/next station
 - ✅ Last station restored, optional autoplay, sleep timer
 - ✅ Background playback with notification controls
-- ✅ Android Auto: favorites, recent, popular, countries, voice search
+- ✅ Android Auto: favorites, recent, popular, genres, countries, voice search, favorite button
 - ✅ Home-screen widget that resumes the last station
 - ✅ Light / dark / system theme, built-in wallpapers or your own image
 - ✅ Language: system, Русский, Deutsch, English
@@ -60,7 +60,7 @@ Screenshots of the running app will be added here once they are captured on a de
 
 ## ⬇️ Installation
 
-1. Open [Releases](https://github.com/Wikaar/Online-radio-1.0/releases) (or the [Actions](https://github.com/Wikaar/Online-radio-1.0/actions) tab: the `wikar-radio-debug` artifact of the latest successful build).
+1. Open [Releases](https://github.com/Wikaar/Online-radio-1.0/releases) (or the [Actions](https://github.com/Wikaar/Online-radio-1.0/actions) tab: the `wikar-radio` artifact with the APK of the latest successful build).
 2. Download the latest APK.
 3. Install it on Android 8.0+. From version 1.1.3 on, updates install over the previous version.
 
@@ -76,8 +76,7 @@ The APK ends up in `app/build/outputs/apk/debug/app-debug.apk`. GitHub Actions b
 
 ## 🚀 Roadmap
 
-- [ ] Current track title (ICY metadata) in player and widget
-- [ ] Equalizer and sound settings
+- [ ] Listening statistics
 - [ ] Favorites sync (optional)
 
 Details: [docs/ROADMAP.md](docs/ROADMAP.md).

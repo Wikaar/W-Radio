@@ -12,6 +12,9 @@
 - [x] Per-app language (system/RU/DE/EN), all strings in resources, themed icon
 - [x] Room migration v1→v2 keeps existing favorites; settings migrated from 1.0
 - [x] Unit tests + lint in CI
+- [x] Current track title (ICY / ID3) in player, notification, Android Auto and widget
+- [x] Equalizer with presets and a custom setting
+- [x] W Radio Black & Orange design, app logo in the app bar
 
 ## Needs a real device
 - [ ] Playback, notification and lock screen on Android 8–15
@@ -19,6 +22,4 @@
 - [ ] Widget on different launchers
 
 ## Ideas
-- [ ] Current track title (ICY metadata)
-- [ ] Equalizer
 - [ ] Listening statistics
