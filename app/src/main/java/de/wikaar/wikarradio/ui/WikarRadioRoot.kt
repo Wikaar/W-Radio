@@ -330,15 +330,13 @@ private fun WDrawer(routes: List<String?>, sleepActive: Boolean, onAction: (Draw
             BottomGlowWaves(Modifier.align(Alignment.BottomCenter).fillMaxWidth().fillMaxHeight(0.32f))
             Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(vertical = 24.dp)) {
                 Column(
-                    Modifier.fillMaxWidth().padding(horizontal = 14.dp)
-                        .clip(RoundedCornerShape(24.dp))
-                        .background(Brush.linearGradient(listOf(Color(0xFF2A170B), Color(0xFF171A20), Color(0xFF0B0D10))))
-                        .border(1.dp, c.glowBrush, RoundedCornerShape(24.dp)).padding(vertical = 20.dp),
+                    Modifier.fillMaxWidth().padding(horizontal = 14.dp).padding(top = 8.dp, bottom = 4.dp),
                     horizontalAlignment = Alignment.CenterHorizontally
                 ) {
                     Box(
-                        Modifier.size(92.dp).shadow(20.dp, CircleShape, ambientColor = c.accent, spotColor = c.accent)
-                            .clip(CircleShape).background(Color(0xFF0E0E11)).border(2.dp, c.glowBrush, CircleShape)
+                        Modifier.size(88.dp)
+                            .shadow(24.dp, CircleShape, ambientColor = Color(0xFFFF7A00), spotColor = Color(0xFFFF9D22))
+                            .clip(CircleShape).background(Color(0xFF08090B))
                     ) {
                         Image(painterResource(R.drawable.ic_launcher_art), null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
                     }
@@ -346,7 +344,7 @@ private fun WDrawer(routes: List<String?>, sleepActive: Boolean, onAction: (Draw
                     Text(stringResource(R.string.app_name), color = c.text, fontSize = 25.sp, fontWeight = FontWeight.Bold)
                     Text(stringResource(R.string.drawer_subtitle), color = c.textSecondary, style = MaterialTheme.typography.bodyMedium)
                 }
-                Spacer(Modifier.height(24.dp))
+                Spacer(Modifier.height(20.dp))
                 val current = routes.firstOrNull()
                 DrawerAction.entries.forEach { action ->
                     val selected = when (action) {
@@ -369,15 +367,15 @@ private fun DrawerItem(action: DrawerAction, selected: Boolean, badge: Boolean, 
     Surface(
         onClick = onClick, color = Color.Transparent, shape = shape,
         modifier = Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 2.dp)
-            .then(if (selected) Modifier.shadow(12.dp, shape, ambientColor = c.accent, spotColor = c.accent) else Modifier)
+            .then(if (selected) Modifier.shadow(20.dp, shape, ambientColor = Color(0xFFFF7900), spotColor = Color(0xFFFFA52A)) else Modifier)
             .semantics { this.selected = selected }
     ) {
         Row(
             Modifier
                 .then(
                     if (selected) Modifier
-                        .background(Brush.horizontalGradient(listOf(Color(0xFFFF7A00), Color(0xFFB34E00))), shape)
-                        .border(1.dp, Color(0xFFFFB02E), shape)
+                        .background(Brush.verticalGradient(listOf(Color(0xFFFFC04A), Color(0xFFFF8400), Color(0xFFC44D00))), shape)
+                        .border(1.dp, Brush.verticalGradient(listOf(Color(0xFFFFE0A0), Color(0xFFFFB02E), Color(0xFF8D3900))), shape)
                     else Modifier
                 )
                 .heightIn(min = 52.dp).padding(horizontal = 18.dp),
