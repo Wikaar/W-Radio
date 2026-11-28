@@ -196,4 +196,18 @@
     <string name="auto_genres">Жанры</string>
     <string name="auto_favorite_add">В избранное</string>
     <string name="auto_favorite_remove">Убрать из избранного</string>
+    <string name="nav_regions">Регионы</string>
+    <string name="nav_genres">Жанры</string>
+    <string name="nav_recent">Недавние</string>
+    <string name="drawer_subtitle">Интернет-радио</string>
+    <string name="action_menu">Меню</string>
+    <string name="action_open_player">Открыть плеер</string>
+    <string name="action_share">Поделиться</string>
+    <string name="share_text">Слушаю %1$s в W Radio: %2$s</string>
+    <string name="volume">Громкость</string>
+    <string name="volume_down">Тише</string>
+    <string name="volume_up">Громче</string>
+    <string name="sort_all">Все</string>
+    <string name="sort_popular">Популярные</string>
+    <string name="sort_new">Новые</string>
 </resources>

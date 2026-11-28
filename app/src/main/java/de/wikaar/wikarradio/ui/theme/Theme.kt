@@ -46,9 +46,20 @@ data class WikarColors(
     val heroLive: Color = Color(0xFFFFB02E),
     val heroWaves: Color = Color(0xFFFF7A00),
     val favorite: Color,
-    val error: Color
+    val error: Color,
+    val divider: Color = if (isDark) Color(0xFF303640) else Color(0xFFE2DED8),
+    val amber: Color = Color(0xFFFFB02E),
+    val silver: Color = Color(0xFFD8DDE5)
 ) {
     val heroBrush: Brush get() = Brush.linearGradient(listOf(heroStart, heroEnd))
+    /** Orange → amber, for glowing rings, the selected drawer item and the visualizer. */
+    val glowBrush: Brush get() = Brush.horizontalGradient(listOf(Color(0xFFFF7A00), Color(0xFFFFB02E)))
+    /** Metallic text (the W mark): bright silver in the dark theme, graphite steel in the light one. */
+    val metalBrush: Brush get() = if (isDark) {
+        Brush.verticalGradient(listOf(Color.White, Color(0xFFAEB7C4), Color(0xFFEEF2F8)))
+    } else {
+        Brush.verticalGradient(listOf(Color(0xFF5A616E), Color(0xFF20242B), Color(0xFF5A616E)))
+    }
 }
 
 val DarkWikarColors = WikarColors(

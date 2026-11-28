@@ -55,6 +55,7 @@ import de.wikaar.wikarradio.ui.components.ItemSpacing
 import de.wikaar.wikarradio.ui.components.LoadingState
 import de.wikaar.wikarradio.ui.components.MessageState
 import de.wikaar.wikarradio.ui.components.NavigationRow
+import de.wikaar.wikarradio.ui.GlowChip
 import de.wikaar.wikarradio.ui.components.ScreenHeader
 import de.wikaar.wikarradio.ui.components.SearchField
 import de.wikaar.wikarradio.ui.components.SearchLauncher
@@ -172,6 +173,16 @@ fun ContinentScreen(onBack: () -> Unit, onOpenCountry: (CountryInfo) -> Unit, co
 
 // ---------- Country: regions + stations ----------
 
+/**
+ * Station list order (design chips "Все / Популярные / Новые"), all real Radio Browser sort fields:
+ * all stations by listens, by community votes, or most recently added/updated first.
+ */
+enum class StationSort(val order: String, val label: Int) {
+    ALL("clickcount", R.string.sort_all),
+    POPULAR("votes", R.string.sort_popular),
+    NEW("changetimestamp", R.string.sort_new)
+}
+
 class CountryViewModel(private val repo: StationRepository, handle: SavedStateHandle) : ViewModel() {
     val code: String = handle.get<String>("code").orEmpty().uppercase()
     private val _country = MutableStateFlow<CountryInfo?>(null)
@@ -182,13 +193,15 @@ class CountryViewModel(private val repo: StationRepository, handle: SavedStateHa
     val region: StateFlow<String?> = _region.asStateFlow()
     private val _genre = MutableStateFlow(Genre.fromTag(handle.get<String>("genre")))
     val genre: StateFlow<Genre?> = _genre.asStateFlow()
+    private val _sort = MutableStateFlow(StationSort.entries.firstOrNull { it.name == handle.get<String>("sort") } ?: StationSort.ALL)
+    val sort: StateFlow<StationSort> = _sort.asStateFlow()
     private val savedState = handle
     private var query = ""
     private var queryJob: Job? = null
 
     val pager = StationPager(viewModelScope, StationRepository.PAGE_SIZE) { offset ->
         repo.stations(
-            StationQuery(name = query.ifBlank { null }, tag = _genre.value?.tag, countryCode = code, state = _region.value),
+            StationQuery(name = query.ifBlank { null }, tag = _genre.value?.tag, countryCode = code, state = _region.value, order = _sort.value.order),
             offset
         )
     }
@@ -216,6 +229,13 @@ class CountryViewModel(private val repo: StationRepository, handle: SavedStateHa
         pager.reset()
     }
 
+    fun selectSort(sort: StationSort) {
+        if (_sort.value == sort) return
+        _sort.value = sort
+        savedState["sort"] = sort.name
+        pager.reset()
+    }
+
     fun setQuery(text: String) {
         if (text == query) return
         query = text
@@ -234,6 +254,7 @@ fun CountryScreen(onBack: () -> Unit, contentPadding: PaddingValues) {
     val regions by vm.regions.collectAsStateWithLifecycle()
     val selectedRegion by vm.region.collectAsStateWithLifecycle()
     val selectedGenre by vm.genre.collectAsStateWithLifecycle()
+    val sort by vm.sort.collectAsStateWithLifecycle()
     val paged by vm.pager.state.collectAsStateWithLifecycle()
     var filter by rememberSaveable { mutableStateOf("") }
     val locale = currentLocale()
@@ -274,6 +295,13 @@ fun CountryScreen(onBack: () -> Unit, contentPadding: PaddingValues) {
         item {
             val filtered = selectedRegion != null || selectedGenre != null || filter.isNotBlank()
             SectionTitle(stringResource(if (filtered) R.string.country_stations_filtered else R.string.country_stations))
+        }
+        item {
+            LazyRow(contentPadding = PaddingValues(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                items(StationSort.entries, key = { it.name }) { option ->
+                    GlowChip(stringResource(option.label), selected = option == sort, onClick = { vm.selectSort(option) })
+                }
+            }
         }
         when {
             paged.isInitialLoading -> item { LoadingState() }

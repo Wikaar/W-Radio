@@ -1,6 +1,6 @@
 package de.wikaar.wikarradio.ui.components
 
-import androidx.compose.foundation.Image
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -16,6 +16,7 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardActions
@@ -51,10 +52,10 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
@@ -73,7 +74,10 @@ import de.wikaar.wikarradio.data.SiteIcon
 import de.wikaar.wikarradio.ui.theme.WikarShapes
 import de.wikaar.wikarradio.ui.theme.WikarTheme
 
-/** Brand row + large title, as in every design screen. */
+/**
+ * Screen title. Nested screens get the design's bar "←  Title  [actions]"; top-level screens sit under the
+ * global W Radio bar, so they only show a large title with optional actions.
+ */
 @Composable
 fun ScreenHeader(
     title: String,
@@ -82,38 +86,47 @@ fun ScreenHeader(
     actions: @Composable RowScope.() -> Unit = {}
 ) {
     val c = WikarTheme.colors
-    Column(Modifier.fillMaxWidth().padding(start = 20.dp, end = 12.dp, top = 8.dp, bottom = 14.dp)) {
-        Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.heightIn(min = 48.dp)) {
-            if (onBack != null) {
-                IconButton(onClick = onBack, modifier = Modifier.padding(end = 4.dp)) {
+    if (onBack != null) {
+        Column(Modifier.fillMaxWidth().padding(start = 4.dp, end = 4.dp, top = 4.dp, bottom = 10.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.heightIn(min = 56.dp)) {
+                IconButton(onClick = onBack) {
                     Icon(Icons.AutoMirrored.Rounded.ArrowBack, stringResource(R.string.action_back), tint = c.text)
                 }
-            } else {
-                Image(
-                    painterResource(R.drawable.ic_launcher_foreground), contentDescription = null,
-                    modifier = Modifier.size(36.dp).clip(RoundedSquare)
+                Text(
+                    title, style = MaterialTheme.typography.titleLarge.copy(fontSize = 20.sp), color = c.text,
+                    textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+                    modifier = Modifier.weight(1f).padding(horizontal = 4.dp).semantics { heading() },
+                    maxLines = 1, overflow = TextOverflow.Ellipsis
                 )
-                Spacer(Modifier.width(10.dp))
+                Row(Modifier.widthIn(min = 48.dp), horizontalArrangement = Arrangement.End, content = actions)
             }
-            Text(
-                stringResource(R.string.app_name), style = MaterialTheme.typography.titleLarge, color = c.text,
-                modifier = Modifier.weight(1f)
-            )
-            actions()
+            if (!subtitle.isNullOrBlank()) {
+                Text(
+                    subtitle, style = MaterialTheme.typography.bodySmall, color = c.textSecondary,
+                    textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+                    modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp)
+                )
+            }
         }
-        Spacer(Modifier.height(10.dp))
-        Text(
-            title, style = MaterialTheme.typography.headlineMedium, color = c.text,
-            modifier = Modifier.semantics { heading() }, maxLines = 2, overflow = TextOverflow.Ellipsis
-        )
-        if (!subtitle.isNullOrBlank()) {
-            Spacer(Modifier.height(4.dp))
-            Text(subtitle, style = MaterialTheme.typography.bodyMedium, color = c.textSecondary)
+    } else {
+        Column(Modifier.fillMaxWidth().padding(start = 20.dp, end = 12.dp, top = 6.dp, bottom = 12.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.heightIn(min = 48.dp)) {
+                Text(
+                    title, style = MaterialTheme.typography.headlineMedium, color = c.text,
+                    modifier = Modifier.weight(1f).semantics { heading() }, maxLines = 2, overflow = TextOverflow.Ellipsis
+                )
+                actions()
+            }
+            if (!subtitle.isNullOrBlank()) {
+                Spacer(Modifier.height(2.dp))
+                Text(subtitle, style = MaterialTheme.typography.bodyMedium, color = c.textSecondary)
+            }
         }
     }
 }
 
-private val RoundedSquare = androidx.compose.foundation.shape.RoundedCornerShape(10.dp)
+/** Rounded square used for station artwork in lists and the player, as in the design. */
+val ArtShape = androidx.compose.foundation.shape.RoundedCornerShape(14.dp)
 
 @Composable
 fun SectionTitle(text: String, modifier: Modifier = Modifier, action: (@Composable () -> Unit)? = null) {
@@ -207,7 +220,7 @@ fun SearchField(
  * Logos are fitted (not cropped) on a white disc so wide wordmarks stay readable.
  */
 @Composable
-fun StationArt(station: RadioStation?, size: Dp, modifier: Modifier = Modifier) {
+fun StationArt(station: RadioStation?, size: Dp, modifier: Modifier = Modifier, shape: Shape = CircleShape) {
     val c = WikarTheme.colors
     val direct = remember(station?.id, station?.favicon, station?.homepage) { station?.logoCandidates.orEmpty() }
     // Last resort: the icon the station's website declares in its HTML (looked up once per site).
@@ -233,15 +246,15 @@ fun StationArt(station: RadioStation?, size: Dp, modifier: Modifier = Modifier) 
         }
     }
     if (url == null) {
-        Box(modifier.size(size).clip(CircleShape).background(c.avatar), contentAlignment = Alignment.Center) {
+        Box(modifier.size(size).clip(shape).background(c.avatar), contentAlignment = Alignment.Center) {
             Icon(Icons.Rounded.MusicNote, null, tint = Color.White, modifier = Modifier.size(size * 0.5f))
         }
     } else {
         SubcomposeAsyncImage(
             model = url, contentDescription = null, contentScale = ContentScale.Fit,
-            modifier = modifier.size(size).clip(CircleShape).background(Color.White).padding(size * 0.08f),
+            modifier = modifier.size(size).clip(shape).background(Color.White).padding(size * 0.08f),
             loading = {
-                Box(Modifier.fillMaxSize().clip(CircleShape).background(c.avatar))
+                Box(Modifier.fillMaxSize().clip(shape).background(c.avatar))
             },
             error = { SideEffect { index++ } },
             success = {
@@ -256,20 +269,20 @@ fun StationArt(station: RadioStation?, size: Dp, modifier: Modifier = Modifier) 
 
 /** Cover of the song playing now (AMG stations) on a disc; the station logo while there is none or it fails. */
 @Composable
-fun NowPlayingArt(station: RadioStation?, cover: String?, size: Dp, modifier: Modifier = Modifier) {
+fun NowPlayingArt(station: RadioStation?, cover: String?, size: Dp, modifier: Modifier = Modifier, shape: Shape = CircleShape) {
     if (cover == null) {
-        StationArt(station, size, modifier)
+        StationArt(station, size, modifier, shape)
         return
     }
     SubcomposeAsyncImage(
         model = cover, contentDescription = null, contentScale = ContentScale.Crop,
-        modifier = modifier.size(size).clip(CircleShape),
-        loading = { StationArt(station, size) },
-        error = { StationArt(station, size) }
+        modifier = modifier.size(size).clip(shape),
+        loading = { StationArt(station, size, shape = shape) },
+        error = { StationArt(station, size, shape = shape) }
     )
 }
 
-/** One station in a list: logo, name, location/genre, optional bitrate and favourite toggle. */
+/** One station in a list (design screen "Радиостанции"): square logo, name, "genre • country", heart. */
 @Composable
 fun StationRow(
     station: RadioStation,
@@ -282,11 +295,15 @@ fun StationRow(
     leading: (@Composable () -> Unit)? = null
 ) {
     val c = WikarTheme.colors
-    WikarCard(onClick = onClick, modifier = modifier.fillMaxWidth().padding(horizontal = 20.dp)) {
-        Row(Modifier.heightIn(min = 66.dp).padding(start = 12.dp, end = 4.dp, top = 8.dp, bottom = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+    Surface(
+        onClick = onClick, shape = WikarShapes.tile, color = c.card,
+        border = BorderStroke(1.dp, if (isCurrent) c.accent.copy(alpha = .8f) else c.divider.copy(alpha = .6f)),
+        modifier = modifier.fillMaxWidth().padding(horizontal = 16.dp)
+    ) {
+        Row(Modifier.heightIn(min = 72.dp).padding(start = 8.dp, end = 2.dp, top = 6.dp, bottom = 6.dp), verticalAlignment = Alignment.CenterVertically) {
             leading?.invoke()
-            StationArt(station, 42.dp)
-            Spacer(Modifier.width(12.dp))
+            StationArt(station, 56.dp, shape = ArtShape)
+            Spacer(Modifier.width(14.dp))
             Column(Modifier.weight(1f)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     if (isCurrent) {
@@ -294,21 +311,19 @@ fun StationRow(
                         Spacer(Modifier.width(4.dp))
                     }
                     Text(
-                        station.name, style = MaterialTheme.typography.titleSmall,
+                        station.name, style = MaterialTheme.typography.titleMedium,
                         color = if (isCurrent) c.accent else c.text, maxLines = 1, overflow = TextOverflow.Ellipsis
                     )
                 }
-                if (subtitle.isNotBlank()) {
-                    Text(subtitle, style = MaterialTheme.typography.bodySmall, color = c.textSecondary, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                val line = if (station.bitrate > 0) {
+                    listOf(subtitle, stringResource(R.string.bitrate_kbps, station.bitrate)).filter { it.isNotBlank() }.joinToString(" • ")
+                } else subtitle
+                if (line.isNotBlank()) {
+                    Spacer(Modifier.height(2.dp))
+                    Text(line, style = MaterialTheme.typography.bodyMedium, color = c.textSecondary, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 }
             }
-            if (station.bitrate > 0) {
-                Text(
-                    stringResource(R.string.bitrate_kbps, station.bitrate), style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Normal),
-                    color = c.textSecondary
-                )
-            }
-            FavoriteButton(isFavorite, onToggleFavorite)
+            FavoriteButton(isFavorite, onToggleFavorite, size = 26.dp)
         }
     }
 }
@@ -320,7 +335,7 @@ fun FavoriteButton(isFavorite: Boolean, onToggle: () -> Unit, size: Dp = 24.dp) 
         Icon(
             if (isFavorite) Icons.Rounded.Favorite else Icons.Rounded.FavoriteBorder,
             stringResource(if (isFavorite) R.string.action_remove_favorite else R.string.action_add_favorite),
-            tint = if (isFavorite) c.favorite else c.accent, modifier = Modifier.size(size)
+            tint = if (isFavorite) c.favorite else c.textSecondary, modifier = Modifier.size(size)
         )
     }
 }

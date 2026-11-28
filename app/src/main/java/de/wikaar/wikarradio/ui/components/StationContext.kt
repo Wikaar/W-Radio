@@ -25,11 +25,11 @@ val LocalStationContext = staticCompositionLocalOf { StationContext() }
 @ReadOnlyComposable
 fun currentLocale(): Locale = LocalConfiguration.current.locales[0] ?: Locale.getDefault()
 
-/** "Bavaria · Germany · Pop" — only fields the catalog really has. */
+/** "Pop • Bavaria • Germany" (as in the design: genre first) — only fields the catalog really has. */
 fun stationSubtitle(station: RadioStation, locale: Locale, showCountry: Boolean = true): String {
     val country = if (showCountry) Geography.countryName(station.countryCode, station.country, locale) else ""
     val genre = station.tagList.firstOrNull()?.replaceFirstChar { it.titlecase(locale) }
-    return listOfNotNull(station.state, country, genre).map { it.trim() }.filter { it.isNotEmpty() }.distinct().joinToString(" · ")
+    return listOfNotNull(genre, station.state, country).map { it.trim() }.filter { it.isNotEmpty() }.distinct().joinToString(" • ")
 }
 
 fun stationLocation(station: RadioStation, locale: Locale): String =

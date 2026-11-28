@@ -195,15 +195,7 @@ fun SettingsScreen(
             onSelect = { dialog = null; setAppLanguage(it) },
             onDismiss = { dialog = null }
         )
-        SettingsDialog.SLEEP -> ChoiceDialog(
-            title = stringResource(R.string.settings_sleep_timer),
-            options = listOf(0, 15, 30, 45, 60, 90).map { m ->
-                m to if (m == 0) stringResource(R.string.sleep_timer_off) else stringResource(R.string.sleep_timer_minutes, m)
-            },
-            selected = if (sleepTimerEndsAt == null) 0 else -1,
-            onSelect = { onSleepTimer(it.takeIf { m -> m > 0 }); dialog = null },
-            onDismiss = { dialog = null }
-        )
+        SettingsDialog.SLEEP -> SleepTimerDialog(sleepTimerEndsAt, onSleepTimer, onDismiss = { dialog = null })
         SettingsDialog.AUTO -> AlertDialog(
             onDismissRequest = { dialog = null },
             title = { Text(stringResource(R.string.settings_android_auto)) },
@@ -238,6 +230,18 @@ private fun wallpaperLabel(ref: WallpaperRef) = when {
     ref.isCustom -> stringResource(R.string.wallpaper_custom)
     else -> builtinWallpaper(ref.builtinId)?.title ?: stringResource(R.string.wallpaper_none)
 }
+
+/** Sleep timer choice: off / 15 / 30 / 45 / 60 / 90 minutes. Used by settings, the drawer and the player. */
+@Composable
+fun SleepTimerDialog(sleepTimerEndsAt: Long?, onSleepTimer: (Int?) -> Unit, onDismiss: () -> Unit) = ChoiceDialog(
+    title = stringResource(R.string.settings_sleep_timer),
+    options = listOf(0, 15, 30, 45, 60, 90).map { m ->
+        m to if (m == 0) stringResource(R.string.sleep_timer_off) else stringResource(R.string.sleep_timer_minutes, m)
+    },
+    selected = if (sleepTimerEndsAt == null) 0 else -1,
+    onSelect = { onSleepTimer(it.takeIf { m -> m > 0 }); onDismiss() },
+    onDismiss = onDismiss
+)
 
 @Composable
 private fun <T> ChoiceDialog(
@@ -428,7 +432,9 @@ fun AboutScreen(onBack: () -> Unit, contentPadding: PaddingValues) {
         item { ScreenHeader(stringResource(R.string.settings_about), onBack = onBack) }
         item {
             Column(Modifier.fillMaxWidth().padding(horizontal = 20.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-                Image(painterResource(R.drawable.ic_launcher_foreground), null, modifier = Modifier.size(120.dp).clip(WikarShapes.card))
+                Box(Modifier.clip(WikarShapes.hero).background(androidx.compose.ui.graphics.Color(0xFF08090B))) {
+                    Image(painterResource(R.drawable.w_radio_logo), null, modifier = Modifier.size(width = 220.dp, height = 173.dp))
+                }
                 Spacer(Modifier.height(12.dp))
                 Text(stringResource(R.string.app_name), style = MaterialTheme.typography.headlineMedium, color = c.text)
                 Text(stringResource(R.string.about_version, BuildConfig.VERSION_NAME), style = MaterialTheme.typography.bodyMedium, color = c.textSecondary)
