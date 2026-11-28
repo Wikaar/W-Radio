@@ -145,11 +145,17 @@ fun BottomGlowWaves(modifier: Modifier = Modifier) {
                     endY = h
                 )
             )
+            val glow = Brush.horizontalGradient(
+                listOf(Color(0xFFFF6A00).copy(alpha = .12f * alpha), Color(0xFFFFC044).copy(alpha = .12f * alpha), Color(0xFFFF7A00).copy(alpha = .12f * alpha))
+            )
+            val halo = Brush.horizontalGradient(
+                listOf(Color(0xFFFF6A00).copy(alpha = .36f * alpha), Color(0xFFFFC044).copy(alpha = .36f * alpha), Color(0xFFFF7A00).copy(alpha = .36f * alpha))
+            )
             val edge = Brush.horizontalGradient(
                 listOf(Color(0xFFFF6A00).copy(alpha = alpha), Color(0xFFFFC044).copy(alpha = alpha), Color(0xFFFF7A00).copy(alpha = alpha))
             )
-            drawPath(curve, edge.copy(alpha = .10f), style = Stroke(width = 26.dp.toPx()))
-            drawPath(curve, edge.copy(alpha = .30f), style = Stroke(width = 10.dp.toPx()))
+            drawPath(curve, glow, style = Stroke(width = 26.dp.toPx()))
+            drawPath(curve, halo, style = Stroke(width = 10.dp.toPx()))
             drawPath(curve, edge, style = Stroke(width = 2.5.dp.toPx()))
         }
     }
