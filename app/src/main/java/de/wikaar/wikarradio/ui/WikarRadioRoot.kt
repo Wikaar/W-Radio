@@ -327,7 +327,7 @@ private fun WDrawer(routes: List<String?>, sleepActive: Boolean, onAction: (Draw
     val c = WikarTheme.colors
     ModalDrawerSheet(drawerContainerColor = c.background, drawerShape = RoundedCornerShape(topEnd = 28.dp, bottomEnd = 28.dp), modifier = Modifier.width(304.dp)) {
         Box(Modifier.fillMaxSize()) {
-            BottomGlowWaves(Modifier.align(Alignment.BottomCenter).fillMaxWidth().fillMaxHeight(0.22f))
+            BottomGlowWaves(Modifier.align(Alignment.BottomCenter).fillMaxWidth().fillMaxHeight(0.32f))
             Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(vertical = 24.dp)) {
                 Column(
                     Modifier.fillMaxWidth().padding(horizontal = 14.dp)
