@@ -488,8 +488,8 @@ private fun MiniPlayer(station: RadioStation, playback: PlaybackUiState, onOpen:
             .shadow(14.dp, shape, ambientColor = c.accent, spotColor = c.accent)
             .border(1.dp, Brush.verticalGradient(listOf(Color(0xFFFF7A00), c.divider.copy(alpha = .4f))), shape)
     ) {
-        Row(Modifier.padding(start = 10.dp, end = 4.dp, top = 10.dp, bottom = 10.dp), verticalAlignment = Alignment.CenterVertically) {
-            NowPlayingArt(station, playback.cover, 52.dp, shape = ArtShape)
+        Row(Modifier.padding(start = 9.dp, end = 3.dp, top = 7.dp, bottom = 7.dp), verticalAlignment = Alignment.CenterVertically) {
+            NowPlayingArt(station, playback.cover, 46.dp, shape = ArtShape)
             Spacer(Modifier.width(12.dp))
             Column(Modifier.weight(1f)) {
                 Text(station.name, style = MaterialTheme.typography.titleMedium, color = c.text, maxLines = 1, overflow = TextOverflow.Ellipsis)
@@ -510,7 +510,7 @@ private fun MiniPlayer(station: RadioStation, playback: PlaybackUiState, onOpen:
                     modifier = Modifier.fillMaxWidth().height(12.dp)
                 )
             }
-            GlowPlayButton(playback.status, onToggle, 46.dp)
+            GlowPlayButton(playback.status, onToggle, 42.dp)
             IconButton(onClick = onOpen) {
                 Icon(Icons.Rounded.KeyboardArrowUp, stringResource(R.string.action_open_player), tint = c.text)
             }
