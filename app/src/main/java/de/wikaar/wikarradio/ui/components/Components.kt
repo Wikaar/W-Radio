@@ -297,8 +297,9 @@ fun StationRow(
     val c = WikarTheme.colors
     Surface(
         onClick = onClick, shape = WikarShapes.tile, color = c.card,
-        border = BorderStroke(1.dp, if (isCurrent) c.accent.copy(alpha = .8f) else c.divider.copy(alpha = .6f)),
+        border = BorderStroke(1.dp, if (isCurrent) c.amber else c.divider.copy(alpha = .72f)),
         modifier = modifier.fillMaxWidth().padding(horizontal = 16.dp)
+            .then(if (isCurrent) Modifier.shadow(10.dp, WikarShapes.tile, ambientColor = c.accent, spotColor = c.accent) else Modifier)
     ) {
         Row(Modifier.heightIn(min = 72.dp).padding(start = 8.dp, end = 2.dp, top = 6.dp, bottom = 6.dp), verticalAlignment = Alignment.CenterVertically) {
             leading?.invoke()
