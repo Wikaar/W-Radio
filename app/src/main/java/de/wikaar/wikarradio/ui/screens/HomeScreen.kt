@@ -203,102 +203,116 @@ private fun PlayerHero(
     val ctx = LocalStationContext.current
     val context = LocalContext.current
     val locale = currentLocale()
-    val artSize: Dp = if (compact) 184.dp else 224.dp
+    val artSize: Dp = if (compact) 216.dp else 238.dp
     val track = playback.track
     val subtitle = stationSubtitle(station, locale)
     val shareTitle = stringResource(R.string.action_share)
     val shareText = stringResource(R.string.share_text, station.name, station.homepage.ifBlank { station.streamUrl })
     val playing = playback.status == PlayerStatus.PLAYING
+    val frame = RoundedCornerShape(28.dp)
 
     Surface(
-        shape = WikarShapes.hero, color = c.card,
+        shape = WikarShapes.hero,
+        color = c.card,
         modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp)
-            .shadow(20.dp, WikarShapes.hero, ambientColor = c.accent, spotColor = c.accent)
+            .shadow(22.dp, WikarShapes.hero, ambientColor = c.accent, spotColor = c.accent)
             .border(1.dp, NeonBrush, WikarShapes.hero)
     ) {
-        Column(Modifier.padding(top = 22.dp, bottom = 8.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                IconButton(onClick = onPrevious, enabled = playback.hasPrevious) {
-                    Icon(
-                        Icons.AutoMirrored.Rounded.KeyboardArrowLeft, stringResource(R.string.action_previous),
-                        tint = if (playback.hasPrevious) c.accent else c.textSecondary.copy(alpha = .35f), modifier = Modifier.size(36.dp)
-                    )
-                }
-                val frame = RoundedCornerShape(30.dp)
-                Box(
-                    Modifier.padding(horizontal = 6.dp)
-                        .shadow(if (c.isDark) 28.dp else 10.dp, frame, ambientColor = Color(0xFFFF7A00), spotColor = Color(0xFFFFB02E))
-                        .border(3.dp, NeonBrush, frame)
-                        .padding(6.dp)
-                ) {
-                    NowPlayingArt(station, playback.cover, artSize, shape = RoundedCornerShape(24.dp))
-                    AudioVisualizer(active = playing, bars = 22, modifier = Modifier.align(Alignment.BottomCenter).fillMaxWidth().padding(horizontal = 18.dp).height(24.dp))
-                }
-                IconButton(onClick = onNext, enabled = playback.hasNext) {
-                    Icon(
-                        Icons.AutoMirrored.Rounded.KeyboardArrowRight, stringResource(R.string.action_next),
-                        tint = if (playback.hasNext) c.accent else c.textSecondary.copy(alpha = .35f), modifier = Modifier.size(36.dp)
-                    )
-                }
+        Column(
+            Modifier.padding(top = 18.dp, bottom = 8.dp),
+            horizontalAlignment = Alignment.CenterHorizontally
+        ) {
+            // Large, centered station artwork is the visual focus of the reference screen.
+            Box(
+                Modifier.shadow(26.dp, frame, ambientColor = Color(0xFFFF7A00), spotColor = Color(0xFFFFB02E))
+                    .border(3.dp, NeonBrush, frame)
+                    .padding(5.dp)
+            ) {
+                NowPlayingArt(station, playback.cover, artSize, shape = RoundedCornerShape(23.dp))
+                AudioVisualizer(
+                    active = playing, bars = 24,
+                    modifier = Modifier.align(Alignment.BottomCenter).fillMaxWidth()
+                        .padding(horizontal = 14.dp).height(22.dp)
+                )
             }
-            Spacer(Modifier.height(18.dp))
+
+            Spacer(Modifier.height(16.dp))
             Text(
-                station.name, color = c.text, fontSize = 24.sp, fontWeight = FontWeight.Bold,
-                textAlign = TextAlign.Center, maxLines = 2, overflow = TextOverflow.Ellipsis,
-                modifier = Modifier.padding(horizontal = 20.dp)
+                station.name.uppercase(locale), color = c.text, fontSize = 23.sp,
+                fontWeight = FontWeight.Bold, textAlign = TextAlign.Center,
+                maxLines = 2, overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.padding(horizontal = 18.dp)
             )
             val second = track ?: subtitle
             if (second.isNotBlank()) {
                 Spacer(Modifier.height(4.dp))
                 Text(
-                    second, color = if (track != null) c.text else c.textSecondary, style = MaterialTheme.typography.bodyLarge,
-                    textAlign = TextAlign.Center, maxLines = 2, overflow = TextOverflow.Ellipsis,
-                    modifier = Modifier.padding(horizontal = 20.dp)
+                    second, color = if (track != null) c.text else c.textSecondary,
+                    fontSize = 15.sp, textAlign = TextAlign.Center,
+                    maxLines = 2, overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.padding(horizontal = 18.dp)
                 )
             }
             if (track != null && subtitle.isNotBlank()) {
-                Text(subtitle, color = c.textSecondary, style = MaterialTheme.typography.bodySmall, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Text(subtitle, color = c.textSecondary, style = MaterialTheme.typography.bodySmall,
+                    maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
-            Spacer(Modifier.height(6.dp))
-            Text(liveLine(station, playback.status), color = c.amber, style = MaterialTheme.typography.labelSmall.copy(letterSpacing = 1.sp))
-
-            Spacer(Modifier.height(14.dp))
-            Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp), horizontalArrangement = Arrangement.SpaceEvenly, verticalAlignment = Alignment.CenterVertically) {
-                FavoriteButton(station.id in ctx.favoriteIds, { ctx.toggleFavorite(station) }, size = 26.dp)
-                IconButton(onClick = {
-                    val send = Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, shareText)
-                    context.startActivity(Intent.createChooser(send, shareTitle))
-                }) { Icon(Icons.Rounded.Share, shareTitle, tint = c.text) }
-                IconButton(onClick = onOpenEqualizer) { Icon(Icons.Rounded.Tune, stringResource(R.string.settings_equalizer), tint = c.text) }
-                IconButton(onClick = onOpenSleepTimer) {
-                    Icon(
-                        Icons.Rounded.Timer, stringResource(R.string.settings_sleep_timer),
-                        tint = if (playback.sleepTimerEndsAt != null) c.accent else c.text
-                    )
-                }
-                IconButton(onClick = { ctx.showDetails(station) }) { Icon(Icons.Rounded.Info, stringResource(R.string.action_details), tint = c.text) }
-            }
-
-            Spacer(Modifier.height(8.dp))
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly, verticalAlignment = Alignment.CenterVertically) {
-                IconButton(onClick = onPrevious, enabled = playback.hasPrevious, modifier = Modifier.size(56.dp)) {
-                    Icon(
-                        Icons.Rounded.SkipPrevious, stringResource(R.string.action_previous),
-                        tint = if (playback.hasPrevious) c.text else c.textSecondary.copy(alpha = .35f), modifier = Modifier.size(40.dp)
-                    )
-                }
-                GlowPlayButton(playback.status, onTogglePlay, 80.dp)
-                IconButton(onClick = onNext, enabled = playback.hasNext, modifier = Modifier.size(56.dp)) {
-                    Icon(
-                        Icons.Rounded.SkipNext, stringResource(R.string.action_next),
-                        tint = if (playback.hasNext) c.text else c.textSecondary.copy(alpha = .35f), modifier = Modifier.size(40.dp)
-                    )
-                }
-            }
+            Spacer(Modifier.height(5.dp))
+            Text(
+                liveLine(station, playback.status), color = c.amber,
+                style = MaterialTheme.typography.labelMedium.copy(letterSpacing = 1.sp)
+            )
 
             Spacer(Modifier.height(10.dp))
+            Row(
+                Modifier.fillMaxWidth().padding(horizontal = 10.dp),
+                horizontalArrangement = Arrangement.SpaceEvenly,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                FavoriteButton(station.id in ctx.favoriteIds, { ctx.toggleFavorite(station) }, size = 27.dp)
+                IconButton(onClick = {
+                    val send = Intent(Intent.ACTION_SEND).setType("text/plain")
+                        .putExtra(Intent.EXTRA_TEXT, shareText)
+                    context.startActivity(Intent.createChooser(send, shareTitle))
+                }) { Icon(Icons.Rounded.Share, shareTitle, tint = c.text, modifier = Modifier.size(25.dp)) }
+                IconButton(onClick = onOpenEqualizer) {
+                    Icon(Icons.Rounded.Tune, stringResource(R.string.settings_equalizer), tint = c.text, modifier = Modifier.size(26.dp))
+                }
+                IconButton(onClick = onOpenSleepTimer) {
+                    Icon(Icons.Rounded.Timer, stringResource(R.string.settings_sleep_timer),
+                        tint = if (playback.sleepTimerEndsAt != null) c.accent else c.text,
+                        modifier = Modifier.size(26.dp))
+                }
+                IconButton(onClick = { ctx.showDetails(station) }) {
+                    Icon(Icons.Rounded.Info, stringResource(R.string.action_details), tint = c.text, modifier = Modifier.size(25.dp))
+                }
+            }
+
+            Spacer(Modifier.height(4.dp))
+            Row(
+                Modifier.fillMaxWidth().padding(horizontal = 22.dp),
+                horizontalArrangement = Arrangement.SpaceEvenly,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                IconButton(onClick = onPrevious, enabled = playback.hasPrevious, modifier = Modifier.size(58.dp)) {
+                    Icon(Icons.Rounded.SkipPrevious, stringResource(R.string.action_previous),
+                        tint = if (playback.hasPrevious) c.text else c.textSecondary.copy(alpha = .35f),
+                        modifier = Modifier.size(38.dp))
+                }
+                GlowPlayButton(playback.status, onTogglePlay, 84.dp)
+                IconButton(onClick = onNext, enabled = playback.hasNext, modifier = Modifier.size(58.dp)) {
+                    Icon(Icons.Rounded.SkipNext, stringResource(R.string.action_next),
+                        tint = if (playback.hasNext) c.text else c.textSecondary.copy(alpha = .35f),
+                        modifier = Modifier.size(38.dp))
+                }
+            }
+
+            Spacer(Modifier.height(6.dp))
             VolumeRow()
-            AudioVisualizer(active = playing, bars = 36, modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp).height(52.dp))
+            AudioVisualizer(
+                active = playing, bars = 36,
+                modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp).height(38.dp)
+            )
         }
     }
 }
