@@ -75,6 +75,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
@@ -327,7 +328,9 @@ private fun WDrawer(routes: List<String?>, sleepActive: Boolean, onAction: (Draw
     val c = WikarTheme.colors
     ModalDrawerSheet(drawerContainerColor = c.background, drawerShape = RoundedCornerShape(topEnd = 28.dp, bottomEnd = 28.dp), modifier = Modifier.width(304.dp)) {
         Box(Modifier.fillMaxSize()) {
-            BottomGlowWaves(Modifier.align(Alignment.BottomCenter).fillMaxWidth().fillMaxHeight(0.32f))
+            // Faint mirrored ribbon top-right and the main one along the bottom, as in the mockup.
+            BottomGlowWaves(Modifier.align(Alignment.TopCenter).fillMaxWidth().fillMaxHeight(0.24f).graphicsLayer { rotationZ = 180f; alpha = .5f })
+            BottomGlowWaves(Modifier.align(Alignment.BottomCenter).fillMaxWidth().fillMaxHeight(0.40f))
             Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(vertical = 24.dp)) {
                 Column(
                     Modifier.fillMaxWidth().padding(horizontal = 14.dp).padding(top = 8.dp, bottom = 4.dp),
