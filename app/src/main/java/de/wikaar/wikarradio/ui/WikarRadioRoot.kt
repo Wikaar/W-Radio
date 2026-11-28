@@ -104,6 +104,7 @@ import de.wikaar.wikarradio.data.RadioStation
 import de.wikaar.wikarradio.playback.PlaybackUiState
 import de.wikaar.wikarradio.playback.PlayerStatus
 import de.wikaar.wikarradio.ui.components.ArtShape
+import de.wikaar.wikarradio.ui.components.AudioVisualizer
 import de.wikaar.wikarradio.ui.components.BottomGlowWaves
 import de.wikaar.wikarradio.ui.components.GlowPlayButton
 import de.wikaar.wikarradio.ui.components.LocalStationContext
@@ -502,6 +503,11 @@ private fun MiniPlayer(station: RadioStation, playback: PlaybackUiState, onOpen:
                     style = MaterialTheme.typography.bodyMedium,
                     color = if (playback.status == PlayerStatus.ERROR) c.error else c.textSecondary,
                     maxLines = 1, overflow = TextOverflow.Ellipsis
+                )
+                AudioVisualizer(
+                    active = playback.status == PlayerStatus.PLAYING,
+                    bars = 24,
+                    modifier = Modifier.fillMaxWidth().height(12.dp)
                 )
             }
             GlowPlayButton(playback.status, onToggle, 46.dp)
