@@ -203,7 +203,7 @@ private fun PlayerHero(
     val ctx = LocalStationContext.current
     val context = LocalContext.current
     val locale = currentLocale()
-    val artSize: Dp = if (compact) 150.dp else 210.dp
+    val artSize: Dp = if (compact) 176.dp else 228.dp
     val track = playback.track
     val subtitle = stationSubtitle(station, locale)
     val shareTitle = stringResource(R.string.action_share)
@@ -212,7 +212,7 @@ private fun PlayerHero(
 
     Surface(
         shape = WikarShapes.hero, color = c.card,
-        modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp).border(1.dp, c.divider.copy(alpha = .7f), WikarShapes.hero)
+        modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp)\n            .shadow(20.dp, WikarShapes.hero, ambientColor = c.accent, spotColor = c.accent)\n            .border(1.dp, c.divider.copy(alpha = .7f), WikarShapes.hero)
     ) {
         Column(Modifier.padding(top = 22.dp, bottom = 8.dp), horizontalAlignment = Alignment.CenterHorizontally) {
             Row(verticalAlignment = Alignment.CenterVertically) {
@@ -301,7 +301,7 @@ private fun PlayerHero(
 }
 
 /** Pink → orange → amber frame around the artwork, as on the design's "Rock Radio" card. */
-private val NeonBrush = Brush.linearGradient(listOf(Color(0xFFFF7A00), Color(0xFFFFB02E), Color(0xFFFF7A00)))
+private val NeonBrush = Brush.linearGradient(\n    listOf(Color(0xFFFF7A00), Color(0xFFFF2D95), Color(0xFF8A2BE2), Color(0xFF176BFF), Color(0xFFFFB02E))\n)
 
 /** Media volume of the device (the same as the hardware buttons), kept in sync with outside changes. */
 @Composable
