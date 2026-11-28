@@ -303,7 +303,11 @@ fun StationRow(
     ) {
         Row(Modifier.heightIn(min = 72.dp).padding(start = 8.dp, end = 2.dp, top = 6.dp, bottom = 6.dp), verticalAlignment = Alignment.CenterVertically) {
             leading?.invoke()
-            StationArt(station, 56.dp, shape = ArtShape)
+            Box(
+                Modifier.size(60.dp).clip(ArtShape).background(Color(0xFF101216))
+                    .border(1.dp, WikarTheme.colors.glowBrush, ArtShape),
+                contentAlignment = Alignment.Center
+            ) { StationArt(station, 54.dp, shape = ArtShape) }
             Spacer(Modifier.width(14.dp))
             Column(Modifier.weight(1f)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
