@@ -39,6 +39,8 @@
     <string name="continent_africa">Africa</string>
     <string name="continent_oceania">Oceania</string>
     <string name="continent_other">Other</string>
+    <string name="country_stations_title">Radio stations</string>
+    <string name="country_filters">Filters</string>
     <string name="country_search_hint">Station or genre</string>
     <string name="country_genre">Genre</string>
     <string name="genre_all">All</string>
