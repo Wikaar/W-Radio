@@ -38,6 +38,8 @@
     <string name="continent_africa">Afrika</string>
     <string name="continent_oceania">Ozeanien</string>
     <string name="continent_other">Sonstige</string>
+    <string name="country_stations_title">Radiosender</string>
+    <string name="country_filters">Filter</string>
     <string name="country_search_hint">Sender oder Genre</string>
     <string name="country_genre">Genre</string>
     <string name="genre_all">Alle</string>
