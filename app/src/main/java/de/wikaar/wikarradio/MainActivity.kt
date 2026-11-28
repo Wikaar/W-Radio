@@ -27,7 +27,6 @@ import de.wikaar.wikarradio.ui.appViewModel
 import de.wikaar.wikarradio.ui.screens.WSplashScreen
 import de.wikaar.wikarradio.ui.theme.WikarRadioTheme
 import de.wikaar.wikarradio.ui.theme.isDarkTheme
-import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
 /** AppCompatActivity so the in-app language (AppCompat per-app locales) also works on Android 8–12. */
@@ -43,11 +42,8 @@ class MainActivity : AppCompatActivity() {
             val vm = appViewModel { c, _ -> MainViewModel(c) }
             val settings by vm.settings.collectAsStateWithLifecycle()
             var splashDone by rememberSaveable { mutableStateOf(!coldStart) }
-            LaunchedEffect(Unit) {
-                if (!splashDone) {
-                    delay(SPLASH_MILLIS)
-                    splashDone = true
-                }
+            LaunchedEffect(current != null) {
+                if (current != null) splashDone = true
             }
             val current = settings
             val dark = current != null && isDarkTheme(current.theme)
@@ -72,10 +68,6 @@ class MainActivity : AppCompatActivity() {
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         handleIntent(intent)
-    }
-
-    private companion object {
-        const val SPLASH_MILLIS = 1300L
     }
 
     /** Voice search: plays the best match for the spoken query (or popular stations for "play some radio"). */
