@@ -63,6 +63,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -203,7 +204,16 @@ private fun PlayerHero(
     val ctx = LocalStationContext.current
     val context = LocalContext.current
     val locale = currentLocale()
-    val artSize: Dp = if (compact) 216.dp else 238.dp
+    val screenHeightDp = LocalConfiguration.current.screenHeightDp
+    val compactViewport = screenHeightDp < 900
+    val artSize: Dp = when {
+        screenHeightDp < 700 -> if (compact) 156.dp else 170.dp
+        compactViewport -> if (compact) 176.dp else 188.dp
+        compact -> 216.dp
+        else -> 238.dp
+    }
+    val playButtonSize: Dp = if (compactViewport) 76.dp else 84.dp
+    val transportButtonSize: Dp = if (compactViewport) 54.dp else 58.dp
     val track = playback.track
     val subtitle = stationSubtitle(station, locale)
     val shareTitle = stringResource(R.string.action_share)
@@ -219,7 +229,7 @@ private fun PlayerHero(
             .border(1.dp, NeonBrush, WikarShapes.hero)
     ) {
         Column(
-            Modifier.padding(top = 18.dp, bottom = 8.dp),
+            Modifier.padding(top = if (compactViewport) 12.dp else 18.dp, bottom = if (compactViewport) 4.dp else 8.dp),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
             // Large, centered station artwork is the visual focus of the reference screen.
@@ -236,7 +246,7 @@ private fun PlayerHero(
                 )
             }
 
-            Spacer(Modifier.height(16.dp))
+            Spacer(Modifier.height(if (compactViewport) 10.dp else 16.dp))
             Text(
                 station.name.uppercase(locale), color = c.text, fontSize = 23.sp,
                 fontWeight = FontWeight.Bold, textAlign = TextAlign.Center,
@@ -257,13 +267,13 @@ private fun PlayerHero(
                 Text(subtitle, color = c.textSecondary, style = MaterialTheme.typography.bodySmall,
                     maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
-            Spacer(Modifier.height(5.dp))
+            Spacer(Modifier.height(if (compactViewport) 3.dp else 5.dp))
             Text(
                 liveLine(station, playback.status), color = c.amber,
                 style = MaterialTheme.typography.labelMedium.copy(letterSpacing = 1.sp)
             )
 
-            Spacer(Modifier.height(10.dp))
+            Spacer(Modifier.height(if (compactViewport) 6.dp else 10.dp))
             Row(
                 Modifier.fillMaxWidth().padding(horizontal = 10.dp),
                 horizontalArrangement = Arrangement.SpaceEvenly,
@@ -288,30 +298,30 @@ private fun PlayerHero(
                 }
             }
 
-            Spacer(Modifier.height(4.dp))
+            Spacer(Modifier.height(if (compactViewport) 2.dp else 4.dp))
             Row(
                 Modifier.fillMaxWidth().padding(horizontal = 22.dp),
                 horizontalArrangement = Arrangement.SpaceEvenly,
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                IconButton(onClick = onPrevious, enabled = playback.hasPrevious, modifier = Modifier.size(58.dp)) {
+                IconButton(onClick = onPrevious, enabled = playback.hasPrevious, modifier = Modifier.size(transportButtonSize)) {
                     Icon(Icons.Rounded.SkipPrevious, stringResource(R.string.action_previous),
                         tint = if (playback.hasPrevious) c.text else c.textSecondary.copy(alpha = .35f),
                         modifier = Modifier.size(38.dp))
                 }
-                GlowPlayButton(playback.status, onTogglePlay, 84.dp)
-                IconButton(onClick = onNext, enabled = playback.hasNext, modifier = Modifier.size(58.dp)) {
+                GlowPlayButton(playback.status, onTogglePlay, playButtonSize)
+                IconButton(onClick = onNext, enabled = playback.hasNext, modifier = Modifier.size(transportButtonSize)) {
                     Icon(Icons.Rounded.SkipNext, stringResource(R.string.action_next),
                         tint = if (playback.hasNext) c.text else c.textSecondary.copy(alpha = .35f),
                         modifier = Modifier.size(38.dp))
                 }
             }
 
-            Spacer(Modifier.height(6.dp))
+            Spacer(Modifier.height(if (compactViewport) 2.dp else 6.dp))
             VolumeRow()
             AudioVisualizer(
                 active = playing, bars = 36,
-                modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp).height(38.dp)
+                modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp).height(if (compactViewport) 30.dp else 38.dp)
             )
         }
     }
