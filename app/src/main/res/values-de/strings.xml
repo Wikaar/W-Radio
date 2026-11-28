@@ -192,4 +192,18 @@
     <string name="auto_genres">Genres</string>
     <string name="auto_favorite_add">Zu Favoriten</string>
     <string name="auto_favorite_remove">Aus Favoriten entfernen</string>
+    <string name="nav_regions">Regionen</string>
+    <string name="nav_genres">Genres</string>
+    <string name="nav_recent">Zuletzt gehört</string>
+    <string name="drawer_subtitle">Internetradio</string>
+    <string name="action_menu">Menü</string>
+    <string name="action_open_player">Player öffnen</string>
+    <string name="action_share">Teilen</string>
+    <string name="share_text">Ich höre %1$s mit W Radio: %2$s</string>
+    <string name="volume">Lautstärke</string>
+    <string name="volume_down">Leiser</string>
+    <string name="volume_up">Lauter</string>
+    <string name="sort_all">Alle</string>
+    <string name="sort_popular">Beliebt</string>
+    <string name="sort_new">Neu</string>
 </resources>

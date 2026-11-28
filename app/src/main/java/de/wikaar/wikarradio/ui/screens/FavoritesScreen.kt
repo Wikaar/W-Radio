@@ -82,11 +82,11 @@ class FavoritesViewModel(private val container: AppContainer) : ViewModel() {
 }
 
 @Composable
-fun FavoritesScreen(contentPadding: PaddingValues) {
+fun FavoritesScreen(contentPadding: PaddingValues, initialTab: Int = 0) {
     val vm = appViewModel { c, _ -> FavoritesViewModel(c) }
     val stored by vm.favorites.collectAsStateWithLifecycle()
     val recent by vm.recent.collectAsStateWithLifecycle()
-    var tab by rememberSaveable { mutableStateOf(0) }
+    var tab by rememberSaveable { mutableStateOf(initialTab) }
     var sortMenu by remember { mutableStateOf(false) }
     val locale = currentLocale()
     val c = WikarTheme.colors

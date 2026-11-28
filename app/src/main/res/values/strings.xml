@@ -193,4 +193,18 @@
     <string name="auto_genres">Genres</string>
     <string name="auto_favorite_add">Add to favorites</string>
     <string name="auto_favorite_remove">Remove from favorites</string>
+    <string name="nav_regions">Regions</string>
+    <string name="nav_genres">Genres</string>
+    <string name="nav_recent">Recent</string>
+    <string name="drawer_subtitle">Internet radio</string>
+    <string name="action_menu">Menu</string>
+    <string name="action_open_player">Open player</string>
+    <string name="action_share">Share</string>
+    <string name="share_text">Listening to %1$s on W Radio: %2$s</string>
+    <string name="volume">Volume</string>
+    <string name="volume_down">Volume down</string>
+    <string name="volume_up">Volume up</string>
+    <string name="sort_all">All</string>
+    <string name="sort_popular">Popular</string>
+    <string name="sort_new">New</string>
 </resources>
