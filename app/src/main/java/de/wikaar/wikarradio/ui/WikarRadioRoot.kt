@@ -489,7 +489,20 @@ private fun MiniPlayer(station: RadioStation, playback: PlaybackUiState, onOpen:
             .border(1.dp, Brush.verticalGradient(listOf(Color(0xFFFF7A00), c.divider.copy(alpha = .4f))), shape)
     ) {
         Row(Modifier.padding(start = 9.dp, end = 3.dp, top = 7.dp, bottom = 7.dp), verticalAlignment = Alignment.CenterVertically) {
-            NowPlayingArt(station, playback.cover, 46.dp, shape = ArtShape)
+            Box(
+                Modifier.size(56.dp)
+                    .shadow(13.dp, ArtShape, ambientColor = c.accent.copy(alpha = .65f), spotColor = c.amber.copy(alpha = .7f))
+                    .clip(ArtShape)
+                    .background(Color(0xFF101216))
+                    .border(
+                        1.5.dp,
+                        Brush.linearGradient(listOf(Color(0xFFFFB02E), Color(0xFFFF6500), Color(0xFF8A35FF))),
+                        ArtShape
+                    ),
+                contentAlignment = Alignment.Center
+            ) {
+                NowPlayingArt(station, playback.cover, 48.dp, shape = ArtShape)
+            }
             Spacer(Modifier.width(12.dp))
             Column(Modifier.weight(1f)) {
                 Text(station.name, style = MaterialTheme.typography.titleMedium, color = c.text, maxLines = 1, overflow = TextOverflow.Ellipsis)
