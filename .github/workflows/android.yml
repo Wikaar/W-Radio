@@ -1,7 +1,7 @@
 name: Android CI
 on:
   push:
-    branches: [ "main" ]
+    branches: [ "main", "release/**" ]
     tags: [ "v*" ]
   pull_request:
     branches: [ "main" ]
@@ -54,9 +54,9 @@ jobs:
           path: app/build/outputs/apk/release/app-release.apk
           if-no-files-found: error
       - name: Publish GitHub release
-        # Runs for a pushed v* tag, or when started manually (Actions → Run workflow);
+        # Runs for a pushed v* tag, a manual dispatch, or a dedicated release/* branch;
         # the manual run creates the tag v<versionName> on the built commit.
-        if: startsWith(github.ref, 'refs/tags/v') || github.event_name == 'workflow_dispatch'
+        if: startsWith(github.ref, 'refs/tags/v') || github.event_name == 'workflow_dispatch' || startsWith(github.ref, 'refs/heads/release/')
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
