@@ -16,7 +16,13 @@
 ![License](https://img.shields.io/badge/License-MIT-yellow)
 ![GitHub](https://img.shields.io/badge/GitHub-Wikaar%2FOnline--radio--1.0-181717?logo=github)
 
+<a href="https://github.com/Wikaar/Online-radio-1.0/releases/latest"><img src="https://img.shields.io/badge/⬇_Download_APK-v1.5.7-FF7A00?style=for-the-badge&labelColor=1A1A1F" alt="Download APK" /></a>
+
 [Русская версия](README.md) · [Roadmap](docs/ROADMAP.md) · [Releases](https://github.com/Wikaar/Online-radio-1.0/releases)
+
+<br />
+
+<img src="docs/screenshots/banner-en.png" alt="W Radio — regions, player, equalizer" width="100%" />
 
 </div>
 
@@ -28,24 +34,40 @@
 
 ## ⚙️ Features
 
-- ✅ Thousands of stations ([Radio Browser](https://www.radio-browser.info/)): World → continent → country → region and genre
-- ✅ Search by name and genre with history, quick genres and paging
-- ✅ Favorites with your own order (drag & drop) and recently played
-- ✅ Honest player states, automatic reconnect, previous/next station
-- ✅ Last station restored, optional autoplay, sleep timer
-- ✅ Background playback with notification controls
-- ✅ Android Auto: favorites, recent, popular, genres, countries, voice search, favorite button
-- ✅ Home-screen widget that resumes the last station
-- ✅ Light / dark / system theme, built-in wallpapers or your own image
-- ✅ Language: system, Русский, Deutsch, English
-- ✅ HTTPS first, HLS support, stream availability check
-- ✅ Now playing track in the player, notification, Android Auto and widget
-- ✅ Equalizer with presets
-- ✅ Favorites export and import
+| | What it does |
+|:-:|---|
+| 🌍 | **Thousands of stations** from [Radio Browser](https://www.radio-browser.info/): World → continent → country → region and genre |
+| 🔎 | **Search** by name and genre — with history, quick genres and paging |
+| ❤️ | **Favorites** in your own order (drag & drop), recently played, export and import |
+| 📶 | **Reliable player**: honest states, automatic reconnect, previous/next station |
+| 🎵 | **Now playing** track in the player, notification, Android Auto and widget |
+| 🌙 | **Sleep timer**, last station restored, optional autoplay |
+| 🔔 | **Background playback** with notification controls |
+| 🚗 | **Android Auto**: favorites, recent, popular, genres, countries, voice search, favorite button |
+| 🧩 | **Home-screen widget** that resumes the last station |
+| 🎚️ | **Equalizer** with presets: Flat, Bass boost, Rock, Pop, Voice, Jazz, Classical |
+| 🎨 | **Themes** light / dark / system, built-in wallpapers or your own image |
+| 🌐 | **Language**: system, Русский, Deutsch, English |
+| 🔒 | **HTTPS first**, HLS support, stream availability check |
 
 ## 🖼️ Screenshots
 
-Screenshots of the running app will be added here once they are captured on a device.
+<div align="center">
+<table>
+  <tr>
+    <td align="center"><img src="docs/screenshots/en-player.png" width="200" alt="Player" /><br /><sub><b>Player</b></sub></td>
+    <td align="center"><img src="docs/screenshots/en-regions.png" width="200" alt="World regions" /><br /><sub><b>World regions</b></sub></td>
+    <td align="center"><img src="docs/screenshots/en-equalizer.png" width="200" alt="Equalizer" /><br /><sub><b>Equalizer</b></sub></td>
+  </tr>
+  <tr>
+    <td align="center"><img src="docs/screenshots/en-drawer.png" width="200" alt="Menu" /><br /><sub><b>Menu</b></sub></td>
+    <td align="center"><img src="docs/screenshots/en-wallpaper.png" width="200" alt="Wallpapers" /><br /><sub><b>Wallpapers</b></sub></td>
+    <td align="center"><img src="docs/screenshots/en-language.png" width="200" alt="Language" /><br /><sub><b>Language</b></sub></td>
+  </tr>
+</table>
+</div>
+
+> The interface switches between English, German and Russian right in the settings — Russian screenshots are in [README.md](README.md).
 
 ## 🧩 Tech stack
 
@@ -89,3 +111,11 @@ Released under the [MIT License](LICENSE): free to use, modify and distribute, i
 
 - Repository: [github.com/Wikaar/Online-radio-1.0](https://github.com/Wikaar/Online-radio-1.0)
 - Releases: [github.com/Wikaar/Online-radio-1.0/releases](https://github.com/Wikaar/Online-radio-1.0/releases)
+
+---
+
+<div align="center">
+
+<sub>Made with 🧡 by <a href="https://github.com/Wikaar">Wikaar</a> · 2026</sub>
+
+</div>
