@@ -78,6 +78,8 @@ import de.wikaar.wikarradio.ui.components.SectionLabel
 import de.wikaar.wikarradio.ui.components.SectionTitle
 import de.wikaar.wikarradio.ui.components.SettingsRow
 import de.wikaar.wikarradio.ui.components.WikarCard
+import de.wikaar.wikarradio.ui.components.updateStatusLabel
+import de.wikaar.wikarradio.update.UpdateState
 import de.wikaar.wikarradio.ui.theme.BuiltinWallpapers
 import de.wikaar.wikarradio.ui.theme.WikarShapes
 import de.wikaar.wikarradio.ui.theme.WikarTheme
@@ -100,6 +102,9 @@ fun SettingsScreen(
     onOpenEqualizer: () -> Unit,
     onExportFavorites: (Uri, (Int?) -> Unit) -> Unit,
     onImportFavorites: (Uri, (Pair<Int, Int>?) -> Unit) -> Unit,
+    update: UpdateState,
+    onAutoUpdate: (Boolean) -> Unit,
+    onCheckUpdate: () -> Unit,
     contentPadding: PaddingValues
 ) {
     var dialog by rememberSaveable { mutableStateOf<SettingsDialog?>(null) }
@@ -140,6 +145,15 @@ fun SettingsScreen(
             }
         }
 
+        item {
+            SettingsRow(stringResource(R.string.settings_auto_update), onClick = { onAutoUpdate(!settings.autoUpdate) }) {
+                Switch(
+                    checked = settings.autoUpdate, onCheckedChange = onAutoUpdate,
+                    colors = SwitchDefaults.colors(checkedTrackColor = WikarTheme.colors.accent)
+                )
+            }
+        }
+
         item { SectionLabel(stringResource(R.string.settings_section_playback)) }
         item {
             val value = sleepTimerEndsAt?.let { stringResource(R.string.sleep_timer_until, DateFormat.getTimeFormat(context).format(Date(it))) }
@@ -169,6 +183,7 @@ fun SettingsScreen(
 
         item { SectionLabel(stringResource(R.string.settings_section_info)) }
         item { SettingsRow(stringResource(R.string.settings_android_auto), stringResource(R.string.settings_android_auto_value), { dialog = SettingsDialog.AUTO }) }
+        item { SettingsRow(stringResource(R.string.settings_updates), updateStatusLabel(update), onCheckUpdate) }
         item { SettingsRow(stringResource(R.string.settings_about), "${stringResource(R.string.app_name)} ${BuildConfig.VERSION_NAME}", onOpenAbout) }
         item { Spacer(Modifier.height(16.dp)) }
     }

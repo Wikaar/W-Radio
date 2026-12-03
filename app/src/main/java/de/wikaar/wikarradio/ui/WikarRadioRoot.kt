@@ -1,6 +1,7 @@
 package de.wikaar.wikarradio.ui
 
 import androidx.activity.compose.BackHandler
+import de.wikaar.wikarradio.ui.components.UpdateDialog
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -192,6 +193,8 @@ fun WikarRadioRoot(vm: MainViewModel, settings: AppSettings) {
     val route = backStack?.destination?.route
     val routes = backStack?.destination?.hierarchy?.map { it.route }?.toList().orEmpty()
     val imeVisible = WindowInsets.isImeVisible
+    val update by vm.update.collectAsStateWithLifecycle()
+    val updatePrompt by vm.updatePrompt.collectAsStateWithLifecycle()
 
     val stationContext = StationContext(
         favoriteIds = favoriteIds,
@@ -213,6 +216,15 @@ fun WikarRadioRoot(vm: MainViewModel, settings: AppSettings) {
     )
 
     BackHandler(enabled = drawer.isOpen) { scope.launch { drawer.close() } }
+
+    if (updatePrompt) {
+        UpdateDialog(
+            state = update,
+            onInstall = vm::installUpdate,
+            onOpenPermission = { vm.openInstallPermission(context) },
+            onDismiss = vm::dismissUpdate
+        )
+    }
 
     CompositionLocalProvider(LocalStationContext provides stationContext) {
         ModalNavigationDrawer(
@@ -474,6 +486,9 @@ private fun WikarNavHost(
                     onOpenEqualizer = { nav.navigate(Routes.EQUALIZER) },
                     onExportFavorites = { uri, done -> vm.exportFavorites(uri, done) },
                     onImportFavorites = { uri, done -> vm.importFavorites(uri, done) },
+                    update = vm.update.collectAsStateWithLifecycle().value,
+                    onAutoUpdate = { vm.setAutoUpdate(it) },
+                    onCheckUpdate = vm::checkForUpdate,
                     contentPadding = padding
                 )
             }

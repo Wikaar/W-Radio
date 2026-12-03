@@ -20,7 +20,9 @@ import de.wikaar.wikarradio.data.RadioStation
 import de.wikaar.wikarradio.data.ThemeMode
 import de.wikaar.wikarradio.data.WallpaperRef
 import de.wikaar.wikarradio.playback.PlaybackUiState
+import de.wikaar.wikarradio.update.UpdateState
 import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
@@ -59,7 +61,27 @@ class MainViewModel(private val container: AppContainer) : ViewModel() {
     init {
         container.playback.connect()
         viewModelScope.launch { container.settings.migrateLegacy() }
+        viewModelScope.launch { autoCheckUpdate() }
     }
+
+    val update: StateFlow<UpdateState> = container.updater.state
+    val updatePrompt: StateFlow<Boolean> = container.updater.prompt
+
+    /** On start, at most every few hours: look for a new release; on Wi-Fi download it in the background. */
+    private suspend fun autoCheckUpdate() {
+        val repo = container.settings
+        if (!repo.settings.first().autoUpdate) return
+        val now = System.currentTimeMillis()
+        if (now - repo.lastUpdateCheck.first() < de.wikaar.wikarradio.update.AppUpdater.CHECK_INTERVAL_MS) return
+        repo.setLastUpdateCheck(now)
+        container.updater.check(manual = false, autoDownload = !container.updater.isMetered())
+    }
+
+    fun checkForUpdate() = container.updater.check(manual = true, autoDownload = false)
+    fun installUpdate() = container.updater.downloadAndInstall()
+    fun dismissUpdate() = container.updater.dismiss()
+    fun openInstallPermission(context: android.content.Context) = container.updater.openInstallPermissionSettings(context)
+    fun setAutoUpdate(enabled: Boolean) = viewModelScope.launch { container.settings.setAutoUpdate(enabled) }
 
     fun play(station: RadioStation, queue: List<RadioStation>) = container.playback.play(station, queue)
     fun togglePlayPause() = container.playback.togglePlayPause()
