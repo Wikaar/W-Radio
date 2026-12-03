@@ -13,6 +13,7 @@ import de.wikaar.wikarradio.data.RadioBrowserApi
 import de.wikaar.wikarradio.data.SettingsRepository
 import de.wikaar.wikarradio.data.StationRepository
 import de.wikaar.wikarradio.playback.PlaybackConnection
+import de.wikaar.wikarradio.update.AppUpdater
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -26,6 +27,7 @@ class AppContainer(context: Context) {
     val settings = SettingsRepository(context)
     val stations = StationRepository(RadioBrowserApi("WikarRadio/${BuildConfig.VERSION_NAME}"))
     val playback = PlaybackConnection(context, appScope) { settings.settings.first().autoplayLast }
+    val updater = AppUpdater(context, appScope)
 }
 
 class WikarRadioApp : Application(), ImageLoaderFactory {

@@ -5,6 +5,7 @@ import android.net.Uri
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
+import androidx.datastore.preferences.core.longPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
 import kotlinx.coroutines.Dispatchers
@@ -35,6 +36,7 @@ data class AppSettings(
     val wallpaper: WallpaperRef = WallpaperRef.NONE,
     val playerStyle: PlayerStyle = PlayerStyle.STANDARD,
     val autoplayLast: Boolean = false,
+    val autoUpdate: Boolean = true,
     val searchHistory: List<String> = emptyList()
 )
 
@@ -59,6 +61,8 @@ class SettingsRepository(private val context: Context) {
         val AUTOPLAY = booleanPreferencesKey("autoplay_last")
         val HISTORY = stringPreferencesKey("search_history")
         val MIGRATED = booleanPreferencesKey("legacy_migrated")
+        val AUTO_UPDATE = booleanPreferencesKey("auto_update")
+        val LAST_UPDATE_CHECK = longPreferencesKey("last_update_check")
     }
 
     val settings: Flow<AppSettings> = context.settingsStore.data.map { it.toSettings() }
@@ -68,12 +72,18 @@ class SettingsRepository(private val context: Context) {
         wallpaper = WallpaperRef(this[Keys.WALLPAPER].orEmpty()),
         playerStyle = runCatching { PlayerStyle.valueOf(this[Keys.PLAYER_STYLE] ?: "STANDARD") }.getOrDefault(PlayerStyle.STANDARD),
         autoplayLast = this[Keys.AUTOPLAY] ?: false,
+        autoUpdate = this[Keys.AUTO_UPDATE] ?: true,
         searchHistory = this[Keys.HISTORY].orEmpty().split('\n').filter { it.isNotBlank() }
     )
 
     suspend fun setTheme(mode: ThemeMode) = context.settingsStore.edit { it[Keys.THEME] = mode.name }
     suspend fun setPlayerStyle(style: PlayerStyle) = context.settingsStore.edit { it[Keys.PLAYER_STYLE] = style.name }
     suspend fun setAutoplay(enabled: Boolean) = context.settingsStore.edit { it[Keys.AUTOPLAY] = enabled }
+    suspend fun setAutoUpdate(enabled: Boolean) = context.settingsStore.edit { it[Keys.AUTO_UPDATE] = enabled }
+
+    val lastUpdateCheck: Flow<Long> = context.settingsStore.data.map { it[Keys.LAST_UPDATE_CHECK] ?: 0L }
+    suspend fun setLastUpdateCheck(time: Long) = context.settingsStore.edit { it[Keys.LAST_UPDATE_CHECK] = time }
+
     suspend fun setWallpaper(ref: WallpaperRef) = context.settingsStore.edit { it[Keys.WALLPAPER] = ref.value }
 
     suspend fun addSearch(query: String) = context.settingsStore.edit { prefs ->

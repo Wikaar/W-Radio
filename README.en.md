@@ -16,7 +16,7 @@
 ![License](https://img.shields.io/badge/License-MIT-yellow)
 ![GitHub](https://img.shields.io/badge/GitHub-Wikaar%2FOnline--radio--1.0-181717?logo=github)
 
-<a href="https://github.com/Wikaar/Online-radio-1.0/releases/latest"><img src="https://img.shields.io/badge/⬇_Download_APK-v1.5.7-FF7A00?style=for-the-badge&labelColor=1A1A1F" alt="Download APK" /></a>
+<a href="https://github.com/Wikaar/Online-radio-1.0/releases/latest"><img src="https://img.shields.io/badge/⬇_Download_APK-v1.6.0-FF7A00?style=for-the-badge&labelColor=1A1A1F" alt="Download APK" /></a>
 
 [Русская версия](README.md) · [Roadmap](docs/ROADMAP.md) · [Releases](https://github.com/Wikaar/Online-radio-1.0/releases)
 
